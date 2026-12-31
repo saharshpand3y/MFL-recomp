@@ -387,3 +387,131 @@ int RwD3D9SetTextureStageState(uint32_t stage, uint32_t type, uint32_t value)
     (void)stage; (void)type; (void)value;
     return 1;
 }
+
+/* ---------------------------------------------------------------------------
+ * Quaternion, SList, Camera, Raster, Texture, PTank, and RWA freelist helpers
+ * --------------------------------------------------------------------------- */
+typedef struct { RwV3d imag; float real; } RtQuat;
+
+RtQuat *RtQuatConvertFromMatrix(RtQuat *qpQuat, const RwMatrix *mpMatrix)
+{
+    float tr = mpMatrix->right.x + mpMatrix->up.y + mpMatrix->at.z;
+    if (tr > 0.0f) {
+        float s = sqrtf(tr + 1.0f) * 2.0f;
+        qpQuat->real   = 0.25f * s;
+        qpQuat->imag.x = (mpMatrix->up.z - mpMatrix->at.y) / s;
+        qpQuat->imag.y = (mpMatrix->at.x - mpMatrix->right.z) / s;
+        qpQuat->imag.z = (mpMatrix->right.y - mpMatrix->up.x) / s;
+    } else if (mpMatrix->right.x > mpMatrix->up.y && mpMatrix->right.x > mpMatrix->at.z) {
+        float s = sqrtf(1.0f + mpMatrix->right.x - mpMatrix->up.y - mpMatrix->at.z) * 2.0f;
+        qpQuat->real   = (mpMatrix->up.z - mpMatrix->at.y) / s;
+        qpQuat->imag.x = 0.25f * s;
+        qpQuat->imag.y = (mpMatrix->up.x + mpMatrix->right.y) / s;
+        qpQuat->imag.z = (mpMatrix->at.x + mpMatrix->right.z) / s;
+    } else if (mpMatrix->up.y > mpMatrix->at.z) {
+        float s = sqrtf(1.0f + mpMatrix->up.y - mpMatrix->right.x - mpMatrix->at.z) * 2.0f;
+        qpQuat->real   = (mpMatrix->at.x - mpMatrix->right.z) / s;
+        qpQuat->imag.x = (mpMatrix->up.x + mpMatrix->right.y) / s;
+        qpQuat->imag.y = 0.25f * s;
+        qpQuat->imag.z = (mpMatrix->at.y + mpMatrix->up.z) / s;
+    } else {
+        float s = sqrtf(1.0f + mpMatrix->at.z - mpMatrix->right.x - mpMatrix->up.y) * 2.0f;
+        qpQuat->real   = (mpMatrix->right.y - mpMatrix->up.x) / s;
+        qpQuat->imag.x = (mpMatrix->at.x + mpMatrix->right.z) / s;
+        qpQuat->imag.y = (mpMatrix->at.y + mpMatrix->up.z) / s;
+        qpQuat->imag.z = 0.25f * s;
+    }
+    return qpQuat;
+}
+
+typedef struct {
+    void *data;
+    int32_t entrySize;
+    int32_t numEntriesAllocated;
+    int32_t numEntriesUsed;
+} mfl_rw_slist;
+
+void *_rwSListGetArray(void *slist)
+{
+    return slist ? ((mfl_rw_slist *)slist)->data : 0;
+}
+
+int32_t _rwSListGetNumEntries(const void *slist)
+{
+    return slist ? ((const mfl_rw_slist *)slist)->numEntriesUsed : 0;
+}
+
+void *_rwStreamWriteVersionedChunkHeader(void *stream, uint32_t type, uint32_t size, uint32_t version, uint32_t buildNum)
+{
+    uint32_t hdr[3];
+    hdr[0] = type;
+    hdr[1] = size;
+    hdr[2] = ((version & 0xFFFFu) << 16) | (buildNum & 0xFFFFu);
+    return RwStreamWrite(stream, hdr, 12);
+}
+
+int RwCameraFrustumTestSphere(const void *camera, const void *sphere)
+{
+    (void)camera; (void)sphere;
+    return 1; /* rwSPHEREINSIDE until full frustum plane extractor is wired */
+}
+
+void *RwRasterCreate(int32_t width, int32_t height, int32_t depth, int32_t flags)
+{
+    int32_t *r = (int32_t *)calloc(1, 64);
+    (void)depth; (void)flags;
+    if (r) { r[2] = width; r[3] = height; }
+    return r;
+}
+
+int RwRasterDestroy(void *raster)
+{
+    free(raster);
+    return 1;
+}
+
+int RwTextureDestroy(void *texture)
+{
+    free(texture);
+    return 1;
+}
+
+int RwTexDictionaryDestroy_004d5ac0(void *dict)
+{
+    free(dict);
+    return 1;
+}
+
+void *RwTexDictionaryFindNamedTexture(void *dict, const char *name)
+{
+    (void)dict; (void)name;
+    return 0;
+}
+
+void *Rt2dBrushSetRGBA(void *brush, const void *col1, const void *col2, const void *col3, const void *col4)
+{
+    (void)col1; (void)col2; (void)col3; (void)col4;
+    return brush;
+}
+
+int RtAnimAnimationDestroy(void *anim)
+{
+    free(anim);
+    return 1;
+}
+
+void _rwObjectHasFrameReleaseFrame(void *obj) { (void)obj; }
+void _rpAtomicResyncInterpolatedSphere(void *atomic) { (void)atomic; }
+void _rxPipelineDestroy_004deff0(void *pipe) { free(pipe); }
+
+int RpPTankAtomicLock_00545d10(void *atomic, void *dst, uint32_t dataFlags, int lockMode)
+{
+    (void)atomic; (void)dst; (void)dataFlags; (void)lockMode;
+    return 0;
+}
+
+void *RpPTankAtomicUnlock_00545f20(void *atomic) { return atomic; }
+
+void RwaFreeListFree(void *fl, void *entry) { (void)fl; free(entry); }
+int RwaFreeListDestroy(void *fl) { free(fl); return 1; }
+void *RwaObjDefCreate(void *def) { (void)def; return calloc(1, 64); }

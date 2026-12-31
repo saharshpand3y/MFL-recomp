@@ -107,6 +107,7 @@ target_include_directories(mfl_vita_platform_shim PUBLIC "${CMAKE_CURRENT_SOURCE
 add_library(mfl_vita_globals STATIC
     vita_consts.c
     vita_globals_bss.c
+    vita_data_globals.c
 )
 
 # ---------------------------------------------------------------------------
