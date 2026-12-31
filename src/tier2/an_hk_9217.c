@@ -24,6 +24,7 @@
 /*007eebc0*/ extern struct GameState g_game_state;
 static int menu_item_y_position_r(uint row_count, int reg_ecx);
 extern void menu_item_y_position(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int menu_item_y_position_r(uint row_count, int reg_ecx)
 {
     __asm {
@@ -33,6 +34,13 @@ __declspec(naked) int menu_item_y_position_r(uint row_count, int reg_ecx)
         ret
     }
 }
+#else
+int menu_item_y_position_r(uint row_count, int reg_ecx)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(uint, int))(void *)menu_item_y_position)(row_count, reg_ecx);
+}
+#endif
 
 /* menu_panel_draw_69ca00 */
 

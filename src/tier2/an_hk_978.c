@@ -5,6 +5,7 @@
 /*007d2128*/ extern struct RwGlobalsRelease *RwEngineInstance;
 static int raster_write_image_r(int reg_eax, RwChar * unused_2);
 extern void __cdecl raster_write_image(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int raster_write_image_r(int reg_eax, RwChar * unused_2)
 {
     __asm {
@@ -15,6 +16,13 @@ __declspec(naked) int raster_write_image_r(int reg_eax, RwChar * unused_2)
         ret
     }
 }
+#else
+int raster_write_image_r(int reg_eax, RwChar * unused_2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, RwChar *))(void *)raster_write_image)(reg_eax, unused_2);
+}
+#endif
 
 /* video_mode_name_format */
 /* compile: /GS */

@@ -24,6 +24,7 @@ extern void triangle_normal(void);
 extern char g_car_world_8b06d4[];
 #define RW_MATRIX_FLOATS (16)
 #define WHEEL_STRIDE_FLOATS (0x31)
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int triangle_normal_r(float * reg_eax, float * reg_edx, float * reg_ecx, float * reg_esi)
 {
     __asm {
@@ -37,6 +38,13 @@ __declspec(naked) int triangle_normal_r(float * reg_eax, float * reg_edx, float 
         ret
     }
 }
+#else
+int triangle_normal_r(float * reg_eax, float * reg_edx, float * reg_ecx, float * reg_esi)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(float *, float *, float *, float *))(void *)triangle_normal)(reg_eax, reg_edx, reg_ecx, reg_esi);
+}
+#endif
 
 /* car_world_collision_query */
 

@@ -4,6 +4,7 @@
 /*006a7d28*/ extern undefined1 g_weapon_6a7d28;
 static int weapon_effect_slot_clear_6a7c78_r(undefined4 * reg_eax);
 extern void weapon_effect_slot_clear_6a7c78(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_effect_slot_clear_6a7c78_r(undefined4 * reg_eax)
 {
     __asm {
@@ -12,6 +13,13 @@ __declspec(naked) int weapon_effect_slot_clear_6a7c78_r(undefined4 * reg_eax)
         ret
     }
 }
+#else
+int weapon_effect_slot_clear_6a7c78_r(undefined4 * reg_eax)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined4 *))(void *)weapon_effect_slot_clear_6a7c78)(reg_eax);
+}
+#endif
 
 static int weapon_fx_slot_clear_c_r(undefined4 * reg_eax);
 extern void weapon_fx_slot_clear_c(void);
@@ -19,6 +27,7 @@ extern char g_weapon_6a7c38[];
 extern char g_weapon_6a7cb8[];
 #define FX_RECORD_SIZE (0x10)
 #define WEAPON_SLOT_DWORDS (0x1a)
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_fx_slot_clear_c_r(undefined4 * reg_eax)
 {
     __asm {
@@ -27,6 +36,13 @@ __declspec(naked) int weapon_fx_slot_clear_c_r(undefined4 * reg_eax)
         ret
     }
 }
+#else
+int weapon_fx_slot_clear_c_r(undefined4 * reg_eax)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined4 *))(void *)weapon_fx_slot_clear_c)(reg_eax);
+}
+#endif
 
 /*
  * Resets the weapon effect state: clears the 4 FX records at 0x6A7C78

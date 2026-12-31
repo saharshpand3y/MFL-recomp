@@ -20,6 +20,7 @@ extern char g_game_65c8f0[];
 #define DEBRIS_SCALE_MIN_BITS (0x3f000000)
 #define DEBRIS_SCALE_MAX_BITS (0x3f4ccccd)
 
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int debris_body_remove_if_in_world_r(int reg_eax)
 {
     __asm {
@@ -28,6 +29,13 @@ __declspec(naked) int debris_body_remove_if_in_world_r(int reg_eax)
         ret
     }
 }
+#else
+int debris_body_remove_if_in_world_r(int reg_eax)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)debris_body_remove_if_in_world)(reg_eax);
+}
+#endif
 
 /* debris_slot_release_by_clump */
 

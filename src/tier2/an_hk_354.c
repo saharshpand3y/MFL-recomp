@@ -8,6 +8,7 @@
 /*0069cfc8*/ extern undefined4 g_menu_team_mode_choice;
 static int menu_team_choice_step_r(int reg_eax, int reg_esi, int param_3);
 extern void menu_team_choice_step(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int menu_team_choice_step_r(int reg_eax, int reg_esi, int unused_3)
 {
     __asm {
@@ -21,6 +22,13 @@ __declspec(naked) int menu_team_choice_step_r(int reg_eax, int reg_esi, int unus
         ret
     }
 }
+#else
+int menu_team_choice_step_r(int reg_eax, int reg_esi, int unused_3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int, int))(void *)menu_team_choice_step)(reg_eax, reg_esi, unused_3);
+}
+#endif
 
 /* menu_options_defaults_reset */
 

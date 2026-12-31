@@ -7,6 +7,7 @@
 static void movie_draw_fullscreen_quad_r(int reg_eax, int reg_ecx, void *reg_ebx, int stk0, int stk1);
 extern void movie_draw_fullscreen_quad(void);
 /* adapter for the register convention callee 0x00403f80: eax / ecx / ebx = register inputs (0, 0, camera), stack = (0, movie) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void movie_draw_fullscreen_quad_r(int reg_eax, int reg_ecx, void *reg_ebx, int stk0, int stk1)
 {
     __asm {
@@ -22,6 +23,13 @@ __declspec(naked) void movie_draw_fullscreen_quad_r(int reg_eax, int reg_ecx, vo
         ret
     }
 }
+#else
+void movie_draw_fullscreen_quad_r(int reg_eax, int reg_ecx, void *reg_ebx, int stk0, int stk1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int, int, void *, int, int))(void *)movie_draw_fullscreen_quad)(reg_eax, reg_ecx, reg_ebx, stk0, stk1);
+}
+#endif
 
 /* DirectDraw surface COM methods (stdcall: the callee pops the arguments) */
 typedef int (__stdcall *AppMethod48)(int *self,int a,int **out);

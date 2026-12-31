@@ -5,6 +5,7 @@ static int course_object_pair_build_clump_r(int reg_esi, int reg_ebx, int pair_o
 extern void course_object_pair_build_clump(void);
 /* dwords per object pair record in g_car_6af5e4 (inferred from the loop stride) */
 #define OBJECT_PAIR_STRIDE (3)
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int course_object_pair_build_clump_r(int reg_esi, int reg_ebx, int pair_obj_b, int pair_index)
 {
     __asm {
@@ -21,6 +22,13 @@ __declspec(naked) int course_object_pair_build_clump_r(int reg_esi, int reg_ebx,
         ret
     }
 }
+#else
+int course_object_pair_build_clump_r(int reg_esi, int reg_ebx, int pair_obj_b, int pair_index)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int, int, int))(void *)course_object_pair_build_clump)(reg_esi, reg_ebx, pair_obj_b, pair_index);
+}
+#endif
 
 /* course_object_pairs_build_clumps */
 

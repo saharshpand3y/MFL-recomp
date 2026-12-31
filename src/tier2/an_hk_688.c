@@ -7,6 +7,7 @@ extern char g_score_panel_658fc0[];
 /* byte size of one score panel entry (inferred from the loop stride) */
 #define SCORE_PANEL_ENTRY_SIZE (0x74)
 
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int score_panel_entry_reset_r(void *reg_ecx)
 {
     __asm {
@@ -15,6 +16,13 @@ __declspec(naked) int score_panel_entry_reset_r(void *reg_ecx)
         ret
     }
 }
+#else
+int score_panel_entry_reset_r(void *reg_ecx)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)score_panel_entry_reset)(reg_ecx);
+}
+#endif
 
 /* score_panel_reset_entries */
 

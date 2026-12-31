@@ -18,6 +18,7 @@ extern char g_crown_64d950[];
 #define HUD_ENTRY_DWORDS (5)
 #define HUD_ENTRY_THRESHOLD_IDX (4)
 
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hud_message_slide_r(int entry, int unused_2)
 {
     __asm {
@@ -28,6 +29,13 @@ __declspec(naked) int hud_message_slide_r(int entry, int unused_2)
         ret
     }
 }
+#else
+int hud_message_slide_r(int entry, int unused_2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int))(void *)hud_message_slide)(entry, unused_2);
+}
+#endif
 
 /* viewport_set_view_window_game_mode_9 */
 

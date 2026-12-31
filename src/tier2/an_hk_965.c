@@ -7,6 +7,7 @@
 /*0058cbe0*/ extern void rwp_body_destroy(void *p0);
 static int debris_model_clear_flags_r(int reg_eax, int stk0);
 extern void debris_model_clear_flags(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int debris_model_clear_flags_r(int reg_eax, int stk0)
 {
     __asm {
@@ -17,6 +18,13 @@ __declspec(naked) int debris_model_clear_flags_r(int reg_eax, int stk0)
         ret
     }
 }
+#else
+int debris_model_clear_flags_r(int reg_eax, int stk0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int))(void *)debris_model_clear_flags)(reg_eax, stk0);
+}
+#endif
 
 /* debris_body_configure */
 

@@ -10,6 +10,7 @@ extern void * __cdecl Rt2dFontShow(void * p0, void * p1, RwReal p2, void * p3, v
 /*007d2128*/ extern struct RwGlobalsRelease *RwEngineInstance;
 static int ui_rt2d_text_map_special_chars_r(ushort * reg_eax, short * reg_ebx);
 extern void ui_rt2d_text_map_special_chars(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int ui_rt2d_text_map_special_chars_r(ushort * reg_eax, short * reg_ebx)
 {
     __asm {
@@ -21,9 +22,17 @@ __declspec(naked) int ui_rt2d_text_map_special_chars_r(ushort * reg_eax, short *
         ret
     }
 }
+#else
+int ui_rt2d_text_map_special_chars_r(ushort * reg_eax, short * reg_ebx)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(ushort *, short *))(void *)ui_rt2d_text_map_special_chars)(reg_eax, reg_ebx);
+}
+#endif
 
 static int ui_rt2d_text_x_offset_r(void *reg_edi, void *reg_esi, float stk0, float stk1, int stk2, float stk3);
 extern void ui_rt2d_text_x_offset(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int ui_rt2d_text_x_offset_r(void *reg_edi, void *reg_esi, float stk0, float stk1, int stk2, float stk3)
 {
     __asm {
@@ -42,6 +51,13 @@ __declspec(naked) int ui_rt2d_text_x_offset_r(void *reg_edi, void *reg_esi, floa
         ret
     }
 }
+#else
+int ui_rt2d_text_x_offset_r(void *reg_edi, void *reg_esi, float stk0, float stk1, int stk2, float stk3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *, void *, float, float, int, float))(void *)ui_rt2d_text_x_offset)(reg_edi, reg_esi, stk0, stk1, stk2, stk3);
+}
+#endif
 
 /* ui_rt2d_text_draw */
 /* compile: /GS */

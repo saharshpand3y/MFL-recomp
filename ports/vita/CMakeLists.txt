@@ -18,7 +18,8 @@ set(VITA_VERSION  "00.10")
 set(REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 
 # Use GNU C11 so GCC 15 does not break legacy `typedef unsigned char bool;` in MFL headers.
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=gnu11 -Wall -O2 -DVITA=1 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard")
+# Define NOASM to select existing portable C branches in tier2/clusters (x87/fsincos/FPU CW helpers).
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=gnu11 -Wall -O2 -DVITA=1 -DNOASM=1 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard")
 
 # ---------------------------------------------------------------------------
 # Third-party portable C libraries already vendored in-tree
@@ -92,6 +93,8 @@ add_executable(${PROJECT_NAME}
     vita_main.c
     vita_platform.c
     vita_piz.c
+    vita_rw.c
+    vita_rws.c
     "${REPO_ROOT}/src/audio/mfl_audio_null.c"
     "${REPO_ROOT}/src/audio/mfl_audio_vita.c"
     "${REPO_ROOT}/src/video/mfl_video_null.c"
@@ -102,6 +105,8 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     "${REPO_ROOT}/src"
     "${REPO_ROOT}/src/include"
 )
+
+target_link_options(${PROJECT_NAME} PRIVATE -Wl,-z,separate-code -Wl,-z,max-page-size=0x1000)
 
 target_link_libraries(${PROJECT_NAME}
     mfl_lua40

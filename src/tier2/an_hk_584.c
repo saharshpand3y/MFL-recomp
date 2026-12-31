@@ -14,6 +14,7 @@
 /*008d8b30*/ extern undefined4 player_count;
 static bool car_car_collision_r(int reg_ecx, int reg_eax, undefined4 stk0, int stk1);
 extern void car_car_collision(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) bool car_car_collision_r(int reg_ecx, int reg_eax, undefined4 stk0, int stk1)
 {
     __asm {
@@ -26,9 +27,17 @@ __declspec(naked) bool car_car_collision_r(int reg_ecx, int reg_eax, undefined4 
         ret
     }
 }
+#else
+bool car_car_collision_r(int reg_ecx, int reg_eax, undefined4 stk0, int stk1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((bool (*)(int, int, undefined4, int))(void *)car_car_collision)(reg_ecx, reg_eax, stk0, stk1);
+}
+#endif
 
 static int car_ground_contact_forces_r(int reg_edi);
 extern void car_ground_contact_forces(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int car_ground_contact_forces_r(int reg_edi)
 {
     __asm {
@@ -39,9 +48,17 @@ __declspec(naked) int car_ground_contact_forces_r(int reg_edi)
         ret
     }
 }
+#else
+int car_ground_contact_forces_r(int reg_edi)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)car_ground_contact_forces)(reg_edi);
+}
+#endif
 
 static int car_integrate_step_r(undefined4 * reg_esi, float * reg_edi, float * reg_ebx, float param_4, byte * param_5);
 extern void car_integrate_step(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int car_integrate_step_r(undefined4 * reg_esi, float * reg_edi, float * reg_ebx, float param_4, byte * param_5)
 {
     __asm {
@@ -61,9 +78,17 @@ __declspec(naked) int car_integrate_step_r(undefined4 * reg_esi, float * reg_edi
         ret
     }
 }
+#else
+int car_integrate_step_r(undefined4 * reg_esi, float * reg_edi, float * reg_ebx, float param_4, byte * param_5)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined4 *, float *, float *, float, byte *))(void *)car_integrate_step)(reg_esi, reg_edi, reg_ebx, param_4, param_5);
+}
+#endif
 
 static int car_wheel_contact_update_r(int reg_eax, int reg_edi, int stk0);
 extern void car_wheel_contact_update(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int car_wheel_contact_update_r(int reg_eax, int reg_edi, int stk0)
 {
     __asm {
@@ -77,12 +102,20 @@ __declspec(naked) int car_wheel_contact_update_r(int reg_eax, int reg_edi, int s
         ret
     }
 }
+#else
+int car_wheel_contact_update_r(int reg_eax, int reg_edi, int stk0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int, int))(void *)car_wheel_contact_update)(reg_eax, reg_edi, stk0);
+}
+#endif
 
 static int car_world_collision_test_r(int * reg_esi);
 extern void car_world_collision_test(void);
 extern char player_car_0__matrices_12_[];
 #define MAX_CARS (16)
 #define CAR_SIZE (0xd04) /* sizeof(struct Car) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int car_world_collision_test_r(int * reg_esi)
 {
     __asm {
@@ -93,6 +126,13 @@ __declspec(naked) int car_world_collision_test_r(int * reg_esi)
         ret
     }
 }
+#else
+int car_world_collision_test_r(int * reg_esi)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int *))(void *)car_world_collision_test)(reg_esi);
+}
+#endif
 
 /* cars_update_all
  * Per frame physics step for every car slot. For each active, simulated car it integrates the

@@ -7,6 +7,7 @@
 /*00658538*/ extern undefined g_hudpanel_658538[0x1000];
 static int hudpanel_cursor_update_r(float * reg_esi);
 extern void hudpanel_cursor_update(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hudpanel_cursor_update_r(float * reg_esi)
 {
     __asm {
@@ -17,10 +18,18 @@ __declspec(naked) int hudpanel_cursor_update_r(float * reg_esi)
         ret
     }
 }
+#else
+int hudpanel_cursor_update_r(float * reg_esi)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(float *))(void *)hudpanel_cursor_update)(reg_esi);
+}
+#endif
 
 static int hudpanel_marker_place_r(void *reg_eax);
 extern void hudpanel_marker_place(void);
 extern char g_load_6586e8[];
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hudpanel_marker_place_r(void *reg_eax)
 {
     __asm {
@@ -29,6 +38,13 @@ __declspec(naked) int hudpanel_marker_place_r(void *reg_eax)
         ret
     }
 }
+#else
+int hudpanel_marker_place_r(void *reg_eax)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)hudpanel_marker_place)(reg_eax);
+}
+#endif
 
 #define MARKER_SLOT_STRIDE (0x6c)
 #define MARKER_SLOT_ACTIVE_OFFSET (0x34)

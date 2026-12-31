@@ -9,6 +9,7 @@ extern void * __cdecl Rt2dFontShow(void * p0, void * p1, RwReal p2, void * p3, v
 #define TEXT_WIDE_BUF_BYTES (1024)
 static int ui_rt2d_text_x_offset_r(void *reg_edi, void *reg_esi, float stk0, float stk1, int stk2, float stk3);
 extern void ui_rt2d_text_x_offset(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int ui_rt2d_text_x_offset_r(void *reg_edi, void *reg_esi, float stk0, float stk1, int stk2, float stk3)
 {
     __asm {
@@ -27,9 +28,17 @@ __declspec(naked) int ui_rt2d_text_x_offset_r(void *reg_edi, void *reg_esi, floa
         ret
     }
 }
+#else
+int ui_rt2d_text_x_offset_r(void *reg_edi, void *reg_esi, float stk0, float stk1, int stk2, float stk3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *, void *, float, float, int, float))(void *)ui_rt2d_text_x_offset)(reg_edi, reg_esi, stk0, stk1, stk2, stk3);
+}
+#endif
 
 static int ui_rt2d_wide_string_copy_r(byte * reg_eax, ushort * reg_ecx);
 extern void ui_rt2d_wide_string_copy(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int ui_rt2d_wide_string_copy_r(byte * reg_eax, ushort * reg_ecx)
 {
     __asm {
@@ -39,6 +48,13 @@ __declspec(naked) int ui_rt2d_wide_string_copy_r(byte * reg_eax, ushort * reg_ec
         ret
     }
 }
+#else
+int ui_rt2d_wide_string_copy_r(byte * reg_eax, ushort * reg_ecx)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(byte *, ushort *))(void *)ui_rt2d_wide_string_copy)(reg_eax, reg_ecx);
+}
+#endif
 
 /* text_draw_plain */
 /* compile: /GS */

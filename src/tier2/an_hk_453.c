@@ -17,6 +17,7 @@ extern void sector_table_count_entries(void);
 #define SECTOR_GROUP_D_FIRST_ID (0x41)
 #define SECTOR_GROUP_D_COUNT (0x1a)
 #define SECTOR_GROUP_D_PAIR_OFFSET (0x20)
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int sector_table_count_entries_r(int reg_edx, char * reg_eax)
 {
     __asm {
@@ -26,6 +27,13 @@ __declspec(naked) int sector_table_count_entries_r(int reg_edx, char * reg_eax)
         ret
     }
 }
+#else
+int sector_table_count_entries_r(int reg_edx, char * reg_eax)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, char *))(void *)sector_table_count_entries)(reg_edx, reg_eax);
+}
+#endif
 
 /* sector_table_clear */
 

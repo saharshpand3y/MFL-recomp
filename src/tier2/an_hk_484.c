@@ -5,6 +5,7 @@
 static int trail_particle_add_r(int reg_edi, int reg_eax, float stk0);
 extern void trail_particle_add(void);
 #define TRAIL_SLOT_STRIDE (0x2c)
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int trail_particle_add_r(int reg_edi, int reg_eax, float stk0)
 {
     __asm {
@@ -18,6 +19,13 @@ __declspec(naked) int trail_particle_add_r(int reg_edi, int reg_eax, float stk0)
         ret
     }
 }
+#else
+int trail_particle_add_r(int reg_edi, int reg_eax, float stk0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int, float))(void *)trail_particle_add)(reg_edi, reg_eax, stk0);
+}
+#endif
 
 /* trail_particles_flush */
 

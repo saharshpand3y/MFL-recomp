@@ -12,6 +12,7 @@ extern void team_panel_build_team_mask(void);
 #define PLAYER_SLOT_NO_CONTROLLER (-1)
 #define PLAYER_SLOT_STATE_UNUSED (-1)
 
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int team_panel_build_team_mask_r(void *reg_eax)
 {
     __asm {
@@ -20,6 +21,13 @@ __declspec(naked) int team_panel_build_team_mask_r(void *reg_eax)
         ret
     }
 }
+#else
+int team_panel_build_team_mask_r(void *reg_eax)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)team_panel_build_team_mask)(reg_eax);
+}
+#endif
 
 /* team_panel_reset */
 

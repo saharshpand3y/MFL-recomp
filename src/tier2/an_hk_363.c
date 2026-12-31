@@ -7,6 +7,7 @@ static int effect_sprite_update_r(undefined *sprite, int bit_mask);
 extern void effect_sprite_update(void);
 extern char g_gfx_6c5df8[];
 #define EFFECT_SPRITE_STRIDE (0x60)
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int effect_sprite_update_r(undefined *sprite, int bit_mask)
 {
     __asm {
@@ -17,6 +18,13 @@ __declspec(naked) int effect_sprite_update_r(undefined *sprite, int bit_mask)
         ret
     }
 }
+#else
+int effect_sprite_update_r(undefined *sprite, int bit_mask)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined *, int))(void *)effect_sprite_update)(sprite, bit_mask);
+}
+#endif
 
 /* effect_sprites_update_all */
 

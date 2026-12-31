@@ -4,6 +4,7 @@ static int fx_emitter_init_r(int reg_edi, float * param_2, undefined4 param_3, u
 extern void fx_emitter_init(void);
 extern char g_fx_emitter_6c51c4[];
 #define EMITTER_SLOT_STRIDE (0x1d8) /* ints per emitter slot (inferred) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int fx_emitter_init_r(int reg_edi, float * param_2, undefined4 param_3, undefined4 unused_4, float param_5, int unused_6, undefined4 unused_7)
 {
     __asm {
@@ -21,6 +22,13 @@ __declspec(naked) int fx_emitter_init_r(int reg_edi, float * param_2, undefined4
         ret
     }
 }
+#else
+int fx_emitter_init_r(int reg_edi, float * param_2, undefined4 param_3, undefined4 unused_4, float param_5, int unused_6, undefined4 unused_7)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, float *, undefined4, undefined4, float, int, undefined4))(void *)fx_emitter_init)(reg_edi, param_2, param_3, unused_4, param_5, unused_6, unused_7);
+}
+#endif
 
 /* fx_emitter_spawn_b */
 

@@ -3,6 +3,7 @@
  * across course_city_cb0_sub_455a40): adapter loads EBX and preserves the caller's. */
 extern void course_city_helper_455b80(void);
 static void func_0x00455b80_r(undefined4 reg_ebx);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void func_0x00455b80_r(undefined4 reg_ebx)
 {
     __asm {
@@ -13,6 +14,13 @@ __declspec(naked) void func_0x00455b80_r(undefined4 reg_ebx)
         ret
     }
 }
+#else
+void func_0x00455b80_r(undefined4 reg_ebx)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(undefined4))(void *)course_city_helper_455b80)(reg_ebx);
+}
+#endif
 
 /* course_city_cb0 */
 

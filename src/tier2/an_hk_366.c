@@ -3,6 +3,7 @@
 static undefined4 smplfzx_current_object_get_field_r(int reg_esi);
 extern void smplfzx_current_object_get_field(void);
 #define OBJECT_POSITION_PTR_OFFSET (0x60)
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) undefined4 smplfzx_current_object_get_field_r(int reg_esi)
 {
     __asm {
@@ -13,6 +14,13 @@ __declspec(naked) undefined4 smplfzx_current_object_get_field_r(int reg_esi)
         ret
     }
 }
+#else
+undefined4 smplfzx_current_object_get_field_r(int reg_esi)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((undefined4 (*)(int))(void *)smplfzx_current_object_get_field)(reg_esi);
+}
+#endif
 
 /* smplfzx_object_get_position */
 

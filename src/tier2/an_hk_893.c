@@ -8,6 +8,7 @@ extern char s_SmplFzx_Retiring____d_005e0788[];
 /* object id is kept to its low 16 bits before it is printed or passed on (inferred) */
 #define OBJECT_ID_MASK (0xffff)
 
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int smplfzx_retire_r(int reg_esi)
 {
     __asm {
@@ -18,6 +19,13 @@ __declspec(naked) int smplfzx_retire_r(int reg_esi)
         ret
     }
 }
+#else
+int smplfzx_retire_r(int reg_esi)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)smplfzx_retire)(reg_esi);
+}
+#endif
 
 /* smplfzx_retire_object */
 

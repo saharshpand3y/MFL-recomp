@@ -9,6 +9,7 @@ extern void endpoint_panel_build_team_mask(void);
 #define ENDPOINT_RECORDS_END (0x2c0) /* end of the 2 records used: 2 * ENDPOINT_RECORD_SIZE */
 #define ENDPOINT_HEADER_SIZE (0x10) /* 4 ints at the start of each record, cleared on reset */
 #define ENDPOINT_COUNT_INDEX (3) /* int index of the record's entry count (inferred) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int endpoint_panel_build_team_mask_r(void *reg_eax)
 {
     __asm {
@@ -17,6 +18,13 @@ __declspec(naked) int endpoint_panel_build_team_mask_r(void *reg_eax)
         ret
     }
 }
+#else
+int endpoint_panel_build_team_mask_r(void *reg_eax)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)endpoint_panel_build_team_mask)(reg_eax);
+}
+#endif
 
 /* endpoint_panel_reset */
 

@@ -5,6 +5,7 @@ static int hud_label_draw_text_r(void *reg_edi, undefined4 param_2, undefined4 p
 extern void hud_label_draw_text(void);
 #define HUD_LABEL_COUNT (8)
 #define HUD_LABEL_STRIDE (0xb0)
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hud_label_draw_text_r(void *reg_edi, undefined4 unused_2, undefined4 unused_3, void *unused_4, void *unused_5, void *unused_6, void *unused_7, float unused_8, int unused_9)
 {
     __asm {
@@ -24,6 +25,13 @@ __declspec(naked) int hud_label_draw_text_r(void *reg_edi, undefined4 unused_2, 
         ret
     }
 }
+#else
+int hud_label_draw_text_r(void *reg_edi, undefined4 unused_2, undefined4 unused_3, void *unused_4, void *unused_5, void *unused_6, void *unused_7, float unused_8, int unused_9)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *, undefined4, undefined4, void *, void *, void *, void *, float, int))(void *)hud_label_draw_text)(reg_edi, unused_2, unused_3, unused_4, unused_5, unused_6, unused_7, unused_8, unused_9);
+}
+#endif
 
 /* hud_labels_render_all */
 

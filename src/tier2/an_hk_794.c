@@ -23,6 +23,7 @@
 /*00659f00*/ extern struct VehicleRecord g_vehicle_table[4];
 static int vehicle_ground_probe_update_r(void *reg_esi);
 extern void vehicle_ground_probe_update(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_ground_probe_update_r(void *reg_esi)
 {
     __asm {
@@ -33,9 +34,17 @@ __declspec(naked) int vehicle_ground_probe_update_r(void *reg_esi)
         ret
     }
 }
+#else
+int vehicle_ground_probe_update_r(void *reg_esi)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)vehicle_ground_probe_update)(reg_esi);
+}
+#endif
 
 static int vehicle_marker_icon_select_r(void *reg_edi);
 extern void vehicle_marker_icon_select(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_marker_icon_select_r(void *reg_edi)
 {
     __asm {
@@ -46,9 +55,17 @@ __declspec(naked) int vehicle_marker_icon_select_r(void *reg_edi)
         ret
     }
 }
+#else
+int vehicle_marker_icon_select_r(void *reg_edi)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)vehicle_marker_icon_select)(reg_edi);
+}
+#endif
 
 static int vehicle_marker_morph_update_r(void *reg_eax, float stk0);
 extern void vehicle_marker_morph_update(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_marker_morph_update_r(void *reg_eax, float stk0)
 {
     __asm {
@@ -59,9 +76,17 @@ __declspec(naked) int vehicle_marker_morph_update_r(void *reg_eax, float stk0)
         ret
     }
 }
+#else
+int vehicle_marker_morph_update_r(void *reg_eax, float stk0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *, float))(void *)vehicle_marker_morph_update)(reg_eax, stk0);
+}
+#endif
 
 static int vehicle_marker_steering_wheel_update_r(void *reg_edi);
 extern void vehicle_marker_steering_wheel_update(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_marker_steering_wheel_update_r(void *reg_edi)
 {
     __asm {
@@ -72,9 +97,17 @@ __declspec(naked) int vehicle_marker_steering_wheel_update_r(void *reg_edi)
         ret
     }
 }
+#else
+int vehicle_marker_steering_wheel_update_r(void *reg_edi)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)vehicle_marker_steering_wheel_update)(reg_edi);
+}
+#endif
 
 static int vehicle_register_trigger_sphere_r(void *reg_eax);
 extern void vehicle_register_trigger_sphere(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_register_trigger_sphere_r(void *reg_eax)
 {
     __asm {
@@ -83,9 +116,17 @@ __declspec(naked) int vehicle_register_trigger_sphere_r(void *reg_eax)
         ret
     }
 }
+#else
+int vehicle_register_trigger_sphere_r(void *reg_eax)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)vehicle_register_trigger_sphere)(reg_eax);
+}
+#endif
 
 static int vehicle_set_scale_for_course_r(void *reg_esi);
 extern void vehicle_set_scale_for_course(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_set_scale_for_course_r(void *reg_esi)
 {
     __asm {
@@ -96,9 +137,17 @@ __declspec(naked) int vehicle_set_scale_for_course_r(void *reg_esi)
         ret
     }
 }
+#else
+int vehicle_set_scale_for_course_r(void *reg_esi)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)vehicle_set_scale_for_course)(reg_esi);
+}
+#endif
 
 static int vehicle_wheels_spin_update_r(void *reg_edi, int stk0);
 extern void vehicle_wheels_spin_update(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_wheels_spin_update_r(void *reg_edi, int stk0)
 {
     __asm {
@@ -111,6 +160,13 @@ __declspec(naked) int vehicle_wheels_spin_update_r(void *reg_edi, int stk0)
         ret
     }
 }
+#else
+int vehicle_wheels_spin_update_r(void *reg_edi, int stk0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *, int))(void *)vehicle_wheels_spin_update)(reg_edi, stk0);
+}
+#endif
 
 /* Per-vehicle setup constants. Values from the code; the names are inferred (see comments). */
 #define VEHICLE_SETUP_STRIDE (0x40) /* bytes per vehicle in g_vehicle_setup_659e00 (16 floats) */

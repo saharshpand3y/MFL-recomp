@@ -5,6 +5,7 @@
 static undefined4 planes_test_sphere_r(int reg_ebx, int reg_eax, undefined4 param_3);
 extern void planes_test_sphere(void);
 #define COURSE_VOLUME_STRIDE (0x80)
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) undefined4 planes_test_sphere_r(int reg_ebx, int reg_eax, undefined4 unused_3)
 {
     __asm {
@@ -18,6 +19,13 @@ __declspec(naked) undefined4 planes_test_sphere_r(int reg_ebx, int reg_eax, unde
         ret
     }
 }
+#else
+undefined4 planes_test_sphere_r(int reg_ebx, int reg_eax, undefined4 unused_3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((undefined4 (*)(int, int, undefined4))(void *)planes_test_sphere)(reg_ebx, reg_eax, unused_3);
+}
+#endif
 
 /* course_objects_test_sphere */
 

@@ -14,6 +14,7 @@ extern char g_video_cfg_subsystem_0_[];
 #define VIDEO_MODE_HEIGHT_OFFSET (4)
 #define VIDEO_MODE_DEPTH_OFFSET (8)
 #define VIDEO_MODE_FULLSCREEN_OFFSET (0xc)
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int video_mode_name_format_004a8670_r(int reg_ebx, undefined4 stk0)
 {
     __asm {
@@ -26,6 +27,13 @@ __declspec(naked) int video_mode_name_format_004a8670_r(int reg_ebx, undefined4 
         ret
     }
 }
+#else
+int video_mode_name_format_004a8670_r(int reg_ebx, undefined4 stk0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, undefined4))(void *)video_mode_name_format_004a8670)(reg_ebx, stk0);
+}
+#endif
 
 /* video_cfg_apply_selection */
 

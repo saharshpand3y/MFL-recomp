@@ -5,6 +5,7 @@ extern void car_damage_update(void);
 extern char g_car_damage_65aa88[];
 /* size of one car_damage record in dwords (inferred: stride of the loop below) */
 #define CAR_DAMAGE_RECORD_DWORDS (10)
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int car_damage_update_r(float * reg_esi)
 {
     __asm {
@@ -15,6 +16,13 @@ __declspec(naked) int car_damage_update_r(float * reg_esi)
         ret
     }
 }
+#else
+int car_damage_update_r(float * reg_esi)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(float *))(void *)car_damage_update)(reg_esi);
+}
+#endif
 
 /* car_damage_update_all */
 

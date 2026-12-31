@@ -22,6 +22,7 @@ extern void world_render_with_sector_callback(void);
 static void world_render_count_sectors_r(int reg_esi, int stk0);
 extern void world_render_count_sectors(void);
 /* adapters for the register convention callees: eax / esi = particle system, stack argument = render_arg */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void world_render_with_sector_callback_r(int reg_eax, int stk0)
 {
     __asm {
@@ -32,6 +33,14 @@ __declspec(naked) void world_render_with_sector_callback_r(int reg_eax, int stk0
         ret
     }
 }
+#else
+void world_render_with_sector_callback_r(int reg_eax, int stk0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int, int))(void *)world_render_with_sector_callback)(reg_eax, stk0);
+}
+#endif
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void world_render_count_sectors_r(int reg_esi, int stk0)
 {
     __asm {
@@ -44,6 +53,13 @@ __declspec(naked) void world_render_count_sectors_r(int reg_esi, int stk0)
         ret
     }
 }
+#else
+void world_render_count_sectors_r(int reg_esi, int stk0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int, int))(void *)world_render_count_sectors)(reg_esi, stk0);
+}
+#endif
 
 /* particle_system_set_current */
 

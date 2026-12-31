@@ -4,6 +4,7 @@
 static int gamma_apply_via_device_r(int reg_esi, int stk0, int stk1);
 extern void gamma_apply_via_device(void);
 /* register-convention callee gamma_apply_via_device (0x4a4110): ESI = device, two cdecl stack arguments */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int gamma_apply_via_device_r(int reg_esi, int stk0, int stk1)
 {
     __asm {
@@ -17,6 +18,13 @@ __declspec(naked) int gamma_apply_via_device_r(int reg_esi, int stk0, int stk1)
         ret
     }
 }
+#else
+int gamma_apply_via_device_r(int reg_esi, int stk0, int stk1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int, int))(void *)gamma_apply_via_device)(reg_esi, stk0, stk1);
+}
+#endif
 
 /* gamma_apply_via_device_scaled: applies gamma through gamma_apply_via_device_r using the scaled value 2*x + 0.5
  * (inferred). x is the float input, arg is passed through unchanged as the last argument; returns the callee's result. */

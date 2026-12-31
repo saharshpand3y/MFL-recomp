@@ -8,6 +8,7 @@ extern void hud_label_set_params(void);
 /* default value for the first stack argument of hud_label_set_params (inferred: 0x5dc = 1500) */
 #define HUD_LABEL_DEFAULT_PARAM (0x5dc)
 
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hud_label_set_params_r(int reg_ecx, int reg_eax, int stk0, int stk1, int stk2, int stk3, int stk4)
 {
     __asm {
@@ -23,6 +24,13 @@ __declspec(naked) int hud_label_set_params_r(int reg_ecx, int reg_eax, int stk0,
         ret
     }
 }
+#else
+int hud_label_set_params_r(int reg_ecx, int reg_eax, int stk0, int stk1, int stk2, int stk3, int stk4)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int, int, int, int, int, int))(void *)hud_label_set_params)(reg_ecx, reg_eax, stk0, stk1, stk2, stk3, stk4);
+}
+#endif
 
 /* hud_label_add_from_dat_string
  * Adds a HUD label whose text comes from the dat file.

@@ -11,6 +11,7 @@ extern void endpoint_panel_attach_clump(void);
 #define ENDPOINT_PANEL_COUNT (4)          /* panel slots, inferred from the loop bound */
 #define ENDPOINT_RECORD_SIZE (0x114)      /* bytes per slot record in g_kc_659340 (inferred) */
 #define ENDPOINT_RECORD_DWORDS (0x45)     /* same record in dwords, g_load_endpoint_659448: 0x45 * 4 == 0x114 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int endpoint_panel_attach_clump_r(int reg_eax, void *reg_ebx)
 {
     __asm {
@@ -22,6 +23,13 @@ __declspec(naked) int endpoint_panel_attach_clump_r(int reg_eax, void *reg_ebx)
         ret
     }
 }
+#else
+int endpoint_panel_attach_clump_r(int reg_eax, void *reg_ebx)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, void *))(void *)endpoint_panel_attach_clump)(reg_eax, reg_ebx);
+}
+#endif
 
 /* load_endpoint_panel */
 

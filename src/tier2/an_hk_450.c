@@ -9,6 +9,7 @@ extern char g_fx_emitter_6c51c4[];
 /* ints per group of 8 emitters (8 * EMITTER_STRIDE) */
 #define SLOT_GROUP_STRIDE (0x1d8)
 
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int fx_emitter_init_r(int reg_edi, float * param_2, undefined4 param_3, undefined4 param_4, float param_5, int unused_6, undefined4 unused_7)
 {
     __asm {
@@ -26,6 +27,13 @@ __declspec(naked) int fx_emitter_init_r(int reg_edi, float * param_2, undefined4
         ret
     }
 }
+#else
+int fx_emitter_init_r(int reg_edi, float * param_2, undefined4 param_3, undefined4 param_4, float param_5, int unused_6, undefined4 unused_7)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, float *, undefined4, undefined4, float, int, undefined4))(void *)fx_emitter_init)(reg_edi, param_2, param_3, param_4, param_5, unused_6, unused_7);
+}
+#endif
 
 /* fx_emitter_spawn_c */
 

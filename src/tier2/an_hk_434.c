@@ -7,6 +7,7 @@ extern char g_endpoint_659a78[];
 /* Size in bytes of one endpoint panel entry (inferred: table stride). */
 #define ENDPOINT_ENTRY_STRIDE (0x160)
 
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int endpoint_panel_entry_render_r(int reg_eax)
 {
     __asm {
@@ -15,6 +16,13 @@ __declspec(naked) int endpoint_panel_entry_render_r(int reg_eax)
         ret
     }
 }
+#else
+int endpoint_panel_entry_render_r(int reg_eax)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)endpoint_panel_entry_render)(reg_eax);
+}
+#endif
 
 /* endpoint_panel_render */
 

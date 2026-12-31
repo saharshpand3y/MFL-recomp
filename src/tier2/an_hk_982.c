@@ -10,6 +10,7 @@
 static void effect_sprite_init_r(int sprite, void *position, void *matrix, int extent_a, int extent_b);
 extern void effect_sprite_init(void);
 /* adapter for the register convention callee 0x004872e0: eax = sprite slot, 4 stack arguments */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void effect_sprite_init_r(int sprite, void *position, void *matrix, int extent_a, int extent_b)
 {
     __asm {
@@ -23,6 +24,13 @@ __declspec(naked) void effect_sprite_init_r(int sprite, void *position, void *ma
         ret
     }
 }
+#else
+void effect_sprite_init_r(int sprite, void *position, void *matrix, int extent_a, int extent_b)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int, void *, void *, int, int))(void *)effect_sprite_init)(sprite, position, matrix, extent_a, extent_b);
+}
+#endif
 
 /* effect_sprite_spawn */
 

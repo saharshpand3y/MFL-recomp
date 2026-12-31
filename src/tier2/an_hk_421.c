@@ -10,6 +10,7 @@
 /*007f01fc*/ extern struct PlayerSlot g_player_slots[4];
 static int hudpanel_slot_clear_r(int reg_eax);
 extern void hudpanel_slot_clear(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hudpanel_slot_clear_r(int reg_eax)
 {
     __asm {
@@ -18,10 +19,18 @@ __declspec(naked) int hudpanel_slot_clear_r(int reg_eax)
         ret
     }
 }
+#else
+int hudpanel_slot_clear_r(int reg_eax)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)hudpanel_slot_clear)(reg_eax);
+}
+#endif
 
 static int hudpanel_slot_reset_r(undefined4 * reg_eax);
 extern void hudpanel_slot_reset(void);
 extern char g_hudpanel_6584f8[];
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hudpanel_slot_reset_r(undefined4 * reg_eax)
 {
     __asm {
@@ -30,6 +39,13 @@ __declspec(naked) int hudpanel_slot_reset_r(undefined4 * reg_eax)
         ret
     }
 }
+#else
+int hudpanel_slot_reset_r(undefined4 * reg_eax)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined4 *))(void *)hudpanel_slot_reset)(reg_eax);
+}
+#endif
 
 #define HUDPANEL_SLOT_SIZE (0x6c)
 #define HUDPANEL_SLOT_DWORDS (0x1b)

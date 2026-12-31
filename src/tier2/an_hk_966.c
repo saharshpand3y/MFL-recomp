@@ -11,6 +11,7 @@
 static void course_dem_advance_r(int reg_edx, int stk0);
 extern void course_dem_update(void);
 /* adapter for the register convention callee 0x00452ee0: edx = amount added to g_course_dem_6a07ac, stack argument = param_1 of course_dem_cb1 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_dem_advance_r(int reg_edx, int stk0)
 {
     __asm {
@@ -21,6 +22,13 @@ __declspec(naked) void course_dem_advance_r(int reg_edx, int stk0)
         ret
     }
 }
+#else
+void course_dem_advance_r(int reg_edx, int stk0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int, int))(void *)course_dem_update)(reg_edx, stk0);
+}
+#endif
 
 /* course_dem_cb1 */
 

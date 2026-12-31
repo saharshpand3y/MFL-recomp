@@ -7,6 +7,7 @@ extern char LAB_005db5b0[];
 /* methods of the object at +0xcc: thiscall */
 static int call_thiscall_0_r(void *self,void *method);
 /* calls method(self) with the C++ this-call convention: this in ecx, no stack arguments */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int call_thiscall_0_r(void *self,void *method)
 {
     __asm {
@@ -15,6 +16,13 @@ __declspec(naked) int call_thiscall_0_r(void *self,void *method)
         ret
     }
 }
+#else
+int call_thiscall_0_r(void *self,void *method)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 thiscall trampoline kept above for MSVC. */
+    return ((int (*)(void *))method)(self);
+}
+#endif
 #define OBJ_VTBL_LOCK_A (0x84)
 #define OBJ_VTBL_LOCK_B (0x64)
 /* FUN_004acca0 */

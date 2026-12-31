@@ -43,6 +43,7 @@ extern void course_city_cb1_sub_455e60(void);
 static void func_0x00455ee0_r(RwV3d *reg_edi);
 static void func_0x00455fd0_r(RwV3d *reg_edi);
 static void func_0x00455e60_r(RwV3d *reg_esi);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void func_0x00455ee0_r(RwV3d *reg_edi)
 {
     __asm {
@@ -53,6 +54,14 @@ __declspec(naked) void func_0x00455ee0_r(RwV3d *reg_edi)
         ret
     }
 }
+#else
+void func_0x00455ee0_r(RwV3d *reg_edi)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(RwV3d *))(void *)course_city_cb1_sub_455ee0)(reg_edi);
+}
+#endif
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void func_0x00455fd0_r(RwV3d *reg_edi)
 {
     __asm {
@@ -63,6 +72,14 @@ __declspec(naked) void func_0x00455fd0_r(RwV3d *reg_edi)
         ret
     }
 }
+#else
+void func_0x00455fd0_r(RwV3d *reg_edi)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(RwV3d *))(void *)course_city_cb1_sub_455fd0)(reg_edi);
+}
+#endif
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void func_0x00455e60_r(RwV3d *reg_esi)
 {
     __asm {
@@ -73,6 +90,13 @@ __declspec(naked) void func_0x00455e60_r(RwV3d *reg_esi)
         ret
     }
 }
+#else
+void func_0x00455e60_r(RwV3d *reg_esi)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(RwV3d *))(void *)course_city_cb1_sub_455e60)(reg_esi);
+}
+#endif
 
 /* course_city_cb1 */
 

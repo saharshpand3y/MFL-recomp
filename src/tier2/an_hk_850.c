@@ -9,6 +9,7 @@
 /*008b06e0*/ extern struct Car player_car[16];
 static int car_wheel_contact_update_r(int reg_eax, int reg_edi, int stk0);
 extern void car_wheel_contact_update(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int car_wheel_contact_update_r(int reg_eax, int reg_edi, int stk0)
 {
     __asm {
@@ -22,6 +23,13 @@ __declspec(naked) int car_wheel_contact_update_r(int reg_eax, int reg_edi, int s
         ret
     }
 }
+#else
+int car_wheel_contact_update_r(int reg_eax, int reg_edi, int stk0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int, int))(void *)car_wheel_contact_update)(reg_eax, reg_edi, stk0);
+}
+#endif
 
 /* car_spawn */
 
