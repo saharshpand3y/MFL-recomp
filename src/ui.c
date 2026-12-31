@@ -37,6 +37,7 @@ void text_page_reset_line(void)
 }
 
 // FUNCTION: MFL 0x00480150
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void text_page_next(void)   /* naked: original clobbers only EAX/ECX; equivalent C: p = &g_car_6c2ee4[n]; p->prev_line = p->line; p->line = 0; p->zero = 0; n++ */
 {
     __asm {
@@ -52,6 +53,16 @@ __declspec(naked) void text_page_next(void)   /* naked: original clobbers only E
         ret
     }
 }
+#else
+void text_page_next(void)
+{
+    char *p = (char *)g_car_6c2ee4 + g_rwp_trigger_group_count * 0x8c;
+    *(int *)(p + 0x84) = *(int *)(p + 0x80);
+    *(int *)(p + 0x80) = 0;
+    *(int *)(p + 0x88) = 0;
+    g_rwp_trigger_group_count++;
+}
+#endif
 
 // FUNCTION: MFL 0x00480020
 void wstring_length_skip(unsigned short *dst, unsigned short *src)

@@ -1,5 +1,9 @@
 #include "mfl_tier2.h"
+#if defined(_M_IX86) || defined(__SSE__)
 #include <xmmintrin.h>
+#else
+#include "mfl_sse_compat.h"
+#endif
 
 /* Row preparation of the batched solver (SSE, four constraints per float4 lane).  `rows` holds six float4 per row slot (96 bytes: linear x y z and
    angular x y z Jacobian columns of the four lanes); group k has cnts[k] consecutive row slots and the row slot j of the groups' running list

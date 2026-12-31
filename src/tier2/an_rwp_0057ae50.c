@@ -1,6 +1,10 @@
 /* rwp_solver_scatter_lane_impulse (0x0057ae50): scatter one constraint lane impulse back into the velocity accumulators */
 #include "mfl_tier2.h"
+#if defined(_M_IX86) || defined(__SSE__)
 #include <xmmintrin.h>
+#else
+#include "mfl_sse_compat.h"
+#endif
 
 /* Solver step: scatter one constraint lane's impulse back into the velocity accumulators.  Constraints are stored four to a
    group (idx >> 2 = group, idx & 3 = lane); `jac` holds six float4 rows per row slot (96 bytes: the linear x y z and angular x y z

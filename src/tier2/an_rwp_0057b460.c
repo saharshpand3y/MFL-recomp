@@ -1,6 +1,10 @@
 #include "mfl_tier2.h"
 #include "rwp_common.h"
+#if defined(_M_IX86) || defined(__SSE__)
 #include <xmmintrin.h>
+#else
+#include "mfl_sse_compat.h"
+#endif
 
 /* Both callees are called with their original argument words: 57b2f0 (arg-max scan, returns the sum of squares) and 57b190 (one clamped
    row update; the original passes one float more than the 7 that 57b190 reads, a trailing word). The views are {data, count, pad} words. */

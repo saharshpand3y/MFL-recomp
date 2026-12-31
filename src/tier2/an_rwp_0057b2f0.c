@@ -1,6 +1,10 @@
 /* rwp_solver_argmax_lanes_sse (0x0057b2f0): four-lane running arg-max over float4 elements (SSE) */
 #include "mfl_tier2.h"
+#if defined(_M_IX86) || defined(__SSE__)
 #include <xmmintrin.h>
+#else
+#include "mfl_sse_compat.h"
+#endif
 
 /* The arguments after the two outputs are four 12 byte views {data, count, pad} passed by value (the second is unused). */
 /* Four-lane running arg-max over `count` float4 elements.  Per lane the candidate is |a| when either

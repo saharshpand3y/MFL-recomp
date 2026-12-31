@@ -83,6 +83,7 @@ void race_begin_countdown(void)
 
 /* naked: the original touches only EAX and the FPU, callers keep values in ECX/EDX across it (see tools/clobber.py) */
 // FUNCTION: MFL 0x0040fdd0
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void race_set_phase(int phase)
 {
     __asm {
@@ -97,6 +98,15 @@ __declspec(naked) void race_set_phase(int phase)
         ret
     }
 }
+#else
+void race_set_phase(int phase)
+{
+    if (g_race_phase != phase) {
+        g_race_phase = phase;
+        g_race_652de8 = (float)g_camera_7ef7d8 * k_f_3_3333333en4;
+    }
+}
+#endif
 
 // FUNCTION: MFL 0x00410060
 void race_finish(void)

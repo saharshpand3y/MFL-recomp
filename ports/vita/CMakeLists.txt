@@ -50,6 +50,11 @@ target_compile_options(mfl_lua40 PRIVATE -w)
 # Start with the exact gcc_files.txt allowlist from upstream MFL-recomp.
 # ---------------------------------------------------------------------------
 set(MFL_VITA_GAME_SOURCES
+    "${REPO_ROOT}/src/audio.c"
+    "${REPO_ROOT}/src/course.c"
+    "${REPO_ROOT}/src/race.c"
+    "${REPO_ROOT}/src/render.c"
+    "${REPO_ROOT}/src/ui.c"
     "${REPO_ROOT}/src/tier1/menu_bot_skill_a_get.c"
     "${REPO_ROOT}/src/tier1/menu_event_course_index_get.c"
     "${REPO_ROOT}/src/tier1/ui_camera_create_main.c"
@@ -58,6 +63,11 @@ set(MFL_VITA_GAME_SOURCES
     "${REPO_ROOT}/src/tier2/an_hk_373.c"
     "${REPO_ROOT}/src/tier2/an_hk_9412.c"
     "${REPO_ROOT}/src/tier2/an_hk_981.c"
+    "${REPO_ROOT}/src/tier2/an_rwp_0057ab00.c"
+    "${REPO_ROOT}/src/tier2/an_rwp_0057ae50.c"
+    "${REPO_ROOT}/src/tier2/an_rwp_0057b2f0.c"
+    "${REPO_ROOT}/src/tier2/an_rwp_0057b460.c"
+    "${REPO_ROOT}/src/tier2/an_rwp_0057e3f0.c"
 )
 
 add_library(mfl_vita_compat_objs OBJECT ${MFL_VITA_GAME_SOURCES})

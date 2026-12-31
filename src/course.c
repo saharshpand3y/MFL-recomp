@@ -7,6 +7,7 @@ extern char g_course_set_8c4000[];
 /* naked: the original leaves EAX = out, ECX/EDX = the last two copied words, and callers (whole program optimised) rely on it; see tools/clobber.py.
    Equivalent C: *out = *(struct V3i *)(*(int **)(g_course_8bf140[i * 0x3f] + 4) + 0x10) */
 // FUNCTION: MFL 0x00459100
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_object_get_position(int i, struct V3i *out)
 {
     __asm {
@@ -25,6 +26,14 @@ __declspec(naked) void course_object_get_position(int i, struct V3i *out)
         ret
     }
 }
+#else
+void course_object_get_position(int i, struct V3i *out)
+{
+    const char *obj = *(const char *const *)((const char *)g_course_8bf140 + i * 0xfc);
+    const char *mat = *(const char *const *)(obj + 4);
+    *out = *(const struct V3i *)(mat + 0x40);
+}
+#endif
 
 // FUNCTION: MFL 0x00459130
 int course_object_is_inactive(int i)
@@ -73,6 +82,7 @@ void course_set_lod(int lod)
 /* tail call: the original overwrites its own argument slot with the object and jumps to object_render (the autocompiled version passed no argument at all and crashed
    object_render with a NULL object on course 3) */
 // FUNCTION: MFL 0x004558d0
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_object_render_6a1f28_b(void)
 {
     __asm {
@@ -102,6 +112,26 @@ __declspec(naked) void course_tierra_n_cb10(void)
         jmp object_render
     }
 }
+#else
+void course_object_render_6a1f28_b(void)
+{
+    object_render(g_course_6a1f28);
+}
+
+/* tail calls like course_object_render_6a1f28_b: the argument slot is replaced by the course object and the callee is jumped to */
+// FUNCTION: MFL 0x004558e0
+void course_object_destroy_frames_6a1f28(int object_slot)
+{
+    (void)object_slot;
+    object_destroy_frames(g_course_6a1f28);
+}
+
+// FUNCTION: MFL 0x00458de0
+void course_tierra_n_cb10(void)
+{
+    object_render(g_course_tierra_6a265c);
+}
+#endif
 
 // FUNCTION: MFL 0x00474340
 void course_object_pair_add(int a, int b, int c)

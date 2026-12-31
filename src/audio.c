@@ -35,6 +35,7 @@ int voice_queue_slot_alloc(int v)
 /* naked on purpose: the original clobbers only EAX and its callers (whole program optimised) keep values in ECX/EDX across the call;
    the compiled C used ECX/EDX and stalled the race at frame 25.  Equivalent C: team == 1 && a == 0x23 && b == 0x22 ? 0 : 1 */
 // FUNCTION: MFL 0x00468a90
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int sound_allowed_for_pair(int slot, int a, int b)
 {
     __asm {
@@ -54,6 +55,13 @@ __declspec(naked) int sound_allowed_for_pair(int slot, int a, int b)
         ret
     }
 }
+#else
+int sound_allowed_for_pair(int slot, int a, int b)
+{
+    int team = *(const int *)((const char *)g_player_slots + (slot << 4) + 8);
+    return (team == 1 && a == 0x23 && b == 0x22) ? 0 : 1;
+}
+#endif
 
 // FUNCTION: MFL 0x0046e570
 int sound_music_for_menu_page(int page)

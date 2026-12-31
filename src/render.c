@@ -27,6 +27,7 @@ int aux_camera_get_matrix(int vp)
 }
 
 // FUNCTION: MFL 0x00481790
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void atomic_plugin_set_radius_squared(int atomic, float *r)   /* naked: original clobbers only EAX/ECX, see tools/clobber.py */
 {
     __asm {
@@ -41,47 +42,54 @@ __declspec(naked) void atomic_plugin_set_radius_squared(int atomic, float *r)   
         ret
     }
 }
+#else
+void atomic_plugin_set_radius_squared(int atomic, float *r)
+{
+    float v = *r;
+    *(float *)((char *)atomic + g_gfx_89de0c) = v * v;
+}
+#endif
 
 // FUNCTION: MFL 0x004817d0
-void atomic_plugin_set_flags(char *atomic, int flags)
+void atomic_plugin_set_flags(int atomic, int flags)
 {
-    *(int *)(g_gfx_89de0c + 0x20 + atomic) = flags;
+    *(int *)(g_gfx_89de0c + 0x20 + (char *)atomic) = flags;
 }
 
 // FUNCTION: MFL 0x00481a60
-void object_set_pipeline_6c(char *obj)
+void object_set_pipeline_6c(int obj)
 {
     if (obj != 0) {
         int v = g_object_set_6c3eb0;
         if (v != 0)
-            *(int *)(obj + 0x6c) = v;
+            *(int *)((char *)obj + 0x6c) = v;
     }
 }
 
 // FUNCTION: MFL 0x00481a80
-void object_set_pipeline_7c(char *obj)
+void object_set_pipeline_7c(int obj)
 {
     if (obj != 0) {
         int v = g_object_set_6c3eb4;
         if (v != 0)
-            *(int *)(obj + 0x7c) = v;
+            *(int *)((char *)obj + 0x7c) = v;
     }
 }
 
 // FUNCTION: MFL 0x00481aa0
-void object_set_pipeline_08(char *obj)
+void object_set_pipeline_08(int obj)
 {
     if (obj != 0) {
         int v = g_object_set_6c3eb8;
         if (v != 0)
-            *(int *)(obj + 8) = v;
+            *(int *)((char *)obj + 8) = v;
     }
 }
 
 // FUNCTION: MFL 0x00481b70
-void material_plugin_construct(char *mat)
+void material_plugin_construct(int mat)
 {
-    int *p = (int *)(g_app_89de04 + mat);
+    int *p = (int *)(g_app_89de04 + (char *)mat);
     p[1] = 0;
     *p = 0;
 }
@@ -117,28 +125,30 @@ void gfx_set_params_6c5124(int *p)
 }
 
 // FUNCTION: MFL 0x00484680
-void object_set_flag_4(char *obj, int on)
+void object_set_flag_4(int obj, int on)
 {
     if (obj != 0) {
+        char *p = (char *)obj;
         if (on != 0) {
-            *(unsigned char *)(obj + 2) = *(unsigned char *)(obj + 2) | 4;
+            *(unsigned char *)(p + 2) = *(unsigned char *)(p + 2) | 4;
             return;
         }
-        *(unsigned char *)(obj + 2) = *(unsigned char *)(obj + 2) & 0xfb;
+        *(unsigned char *)(p + 2) = *(unsigned char *)(p + 2) & 0xfb;
     }
 }
 
 // FUNCTION: MFL 0x00484630
-void material_flag_4_set(char *obj, int *on)
+void material_flag_4_set(int obj, int *on)
 {
-    int b = *(unsigned char *)(obj + 2);
+    char *p = (char *)obj;
+    int b = *(unsigned char *)(p + 2);
     if (*on != 0) {
-        *(unsigned char *)(obj + 2) = b | 4;
+        *(unsigned char *)(p + 2) = b | 4;
         return;
     }
     if ((b & 4) != 0)
         b = b - 4;
-    *(unsigned char *)(obj + 2) = b;
+    *(unsigned char *)(p + 2) = b;
 }
 
 // FUNCTION: MFL 0x00488d60
@@ -196,9 +206,10 @@ int pool_stack_pop_index(int *pool)
 }
 
 // FUNCTION: MFL 0x00496fc0
-void *atomic_bbox_calculate_from_geometry(void *box, char *atomic)
+void *atomic_bbox_calculate_from_geometry(void *box, int atomic)
 {
-    RwBBoxCalculate(box, *(void **)(*(char **)(*(char **)(atomic + 0x18) + 0x5c) + 0x14), *(int *)(*(char **)(atomic + 0x18) + 0x14));
+    char *p = (char *)atomic;
+    RwBBoxCalculate(box, *(void **)(*(char **)(*(char **)(p + 0x18) + 0x5c) + 0x14), *(int *)(*(char **)(p + 0x18) + 0x14));
     return box;
 }
 

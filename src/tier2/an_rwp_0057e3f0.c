@@ -1,5 +1,9 @@
 #include "mfl_tier2.h"
+#if defined(_M_IX86) || defined(__SSE__)
 #include <xmmintrin.h>
+#else
+#include "mfl_sse_compat.h"
+#endif
 
 /* Contact pair step of the batch solver.  The records are 0x100 bytes: four blocks of {x_side0, y_side0, x_side1, y_side1} float4 rows (the w lane
    of x_side0 / x_side1 holds the body index of side 0 / 1, -1 = static).  The bodies are 48 bytes: three float4 rows mrow0 mrow1 mrow2 (the 3x3

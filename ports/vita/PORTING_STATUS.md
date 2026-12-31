@@ -25,19 +25,17 @@ Measured across `4,236` `.c` files in `src/`:
 | **TOTAL** | **3,752** | **4,236** | **88.6%** |
 
 ### Key Blockers Remaining for Full Game Link
-1. **474 MSVC `__asm { ... }` blocks** (`expected '(' before '{' token`):
+1. **469 MSVC `__asm { ... }` blocks** (`expected '(' before '{' token`):
    - `419` in `src/clusters/`
    - `54` in `src/tier2/`
-   - Remainder in hand-written files (`src/audio.c`, `src/course.c`, `src/race.c`, `src/render.c`, `src/ui.c`, `src/ui_np.c`)
+   - `src/ui_np.c` (`menu_item_y_position`, register-argument naked stub)
    - Most are x86 register-argument adapters/naked stubs and need plain C calling conventions.
-2. **5 SSE intrinsics files** (`xmmintrin.h` in `src/tier2/an_rwp_0057*.c`):
-   - Need scalar C or ARM NEON replacements.
-3. **RenderWare 3.7 graphics/physics backend (`librw-mfl`):**
+2. **RenderWare 3.7 graphics/physics backend (`librw-mfl`):**
    - Upstream currently links `mflrw.dll` (D3D9). Vita needs a `vitaGL`/`librw` OpenGL ES backend (shaders compiled via `vitaShaRK`).
-4. **Win32 / DirectInput / Global data layout:**
+3. **Win32 / DirectInput / Global data layout:**
    - Replace `DINPUT8` calls with `SceCtrl` polling (`mfl_vita_poll_pad`).
    - Unpin global data layout from original x86 VAs (already mostly symbolic in C!).
-5. **Executable / Asset Target Note:**
+4. **Executable / Asset Target Note:**
    - Upstream `MFL-recomp` targets *Mashed: Fully Loaded* (`MFL.exe`, SHA-1 `d52ca4a5995875b6d052707188e2c6d065f41766`).
    - The local Steam copy of original *Mashed* (`MASHED.exe`, June 2004) has SHA-1 `518d66b75da89aa70e0e6cd8abbcbbfbc1065c49` — different executable, though `.piz` archive format is identical (`Storm.piz` parsed cleanly).
 
@@ -47,7 +45,12 @@ Measured across `4,236` `.c` files in `src/`:
 - [x] `ports/vita/vita_piz.{h,c}` — `.piz` archive reader (`PIZ\0`, table at `0x800`)
 - [x] `ports/vita/vita_platform.{h,c}` — Clocks, analog pad, monotonic timer, logging, case-insensitive path resolver (`ux0:data/mfl` or `ux0:data/mashed`)
 - [x] `ports/vita/vita_main.c` — Runnable `MFLng-vita.vpk` smoke test (vitaGL + Lua 4.0 + zlib + libpng + `mfl_audio_vita` + `.piz` check)
-- [x] `ports/vita/CMakeLists.txt` — VitaSDK CMake build including `mfl_vita_compat_objs` for `data/link/gcc_files.txt`
+- [x] `ports/vita/CMakeLists.txt` — VitaSDK CMake build including `mfl_vita_compat_objs`
+
+## Completed in Milestone 2 (Portable C & SSE)
+- [x] `src/include/mfl_sse_compat.h` — Portable C fallback for SSE1 intrinsics (`__m128` + `_mm_*_ps`), lane order verified 100% against x86 `<xmmintrin.h>`
+- [x] All 5 RenderWare Physics SSE files (`src/tier2/an_rwp_0057{ab00,ae50,b2f0,b460,e3f0}.c`) now compile cleanly on ARMv7 Vita (0 SSE blockers left!)
+- [x] Portable C fallbacks (guarded with `#if defined(_M_IX86) && defined(_MSC_VER)`) added for `src/audio.c`, `src/course.c`, `src/race.c`, `src/render.c`, and `src/ui.c` — all compiled in `mfl_vita_compat_objs` (now **18** game `.c` files)
 
 ## Build
 ```bash
