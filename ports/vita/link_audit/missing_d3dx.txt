@@ -1,0 +1,5 @@
+    1 sse_D3DXVec3TransformNormal
+    1 sse_D3DXVec3TransformCoord
+    1 sse_D3DXMatrixMultiplyTranspose
+    1 sse_D3DXMatrixMultiply
+    1 D3DXAssembleShader

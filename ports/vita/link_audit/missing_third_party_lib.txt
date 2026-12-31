@@ -1,0 +1,13 @@
+   63 lua_gettop
+   50 lua_tonumber
+   22 lua_tostring
+    4 lua_pushnumber
+    2 qh_setsize
+    1 qh_nextridge3d
+    1 qh_new_qhull
+    1 qh_memfreeshort
+    1 qh_makeridges
+    1 qh_freeqhull
+    1 lua_setglobal
+    1 lua_open
+    1 lua_mathlib_open

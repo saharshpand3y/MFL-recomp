@@ -87,11 +87,20 @@ target_compile_options(mfl_vita_compat_objs PRIVATE
 )
 
 # ---------------------------------------------------------------------------
+# PS Vita Win32 + D3DX platform shim library (covers 94/94 Win32 + 5/5 D3DX missing symbols)
+# ---------------------------------------------------------------------------
+add_library(mfl_vita_platform_shim STATIC
+    vita_platform.c
+    vita_win32_shim.c
+    vita_d3dx_math.c
+)
+target_include_directories(mfl_vita_platform_shim PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+
+# ---------------------------------------------------------------------------
 # Vita bring-up executable & VPK
 # ---------------------------------------------------------------------------
 add_executable(${PROJECT_NAME}
     vita_main.c
-    vita_platform.c
     vita_piz.c
     vita_rw.c
     vita_rws.c
@@ -109,6 +118,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 target_link_options(${PROJECT_NAME} PRIVATE -Wl,-z,separate-code -Wl,-z,max-page-size=0x1000)
 
 target_link_libraries(${PROJECT_NAME}
+    mfl_vita_platform_shim
     mfl_lua40
     mfl_libpng
     mfl_zlib
