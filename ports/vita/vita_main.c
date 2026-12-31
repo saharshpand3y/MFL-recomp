@@ -14,6 +14,7 @@
  *       * Cross:       toggle cdaudio.rws ADPCM music stream
  *       * Circle:      trigger next SFX wave from storm.rws (via sceAudioOut)
  *       * Triangle:    play 440 Hz audio test tone
+ *       * Select:      (MFLng-vita-full only) launch app_initialise_on_bootup and log [STUB HIT] trace
  *       * Start:       exit cleanly
  */
 #include <math.h>
@@ -39,6 +40,9 @@
 #define VITA_SCREEN_H 544
 
 extern const mfl_audio_backend mfl_audio_backend_vita;
+#ifdef MFL_VITA_FULL_LINK
+extern unsigned int app_initialise_on_bootup(unsigned int hinstance, unsigned int prev, const char *cmd, unsigned int show);
+#endif
 
 typedef struct {
     volatile int tone_on;
@@ -380,6 +384,15 @@ int main(int argc, char *argv[])
         mfl_vita_poll_pad(&pad, 0.20f);
         if (pad.buttons & SCE_CTRL_START)
             break;
+
+#ifdef MFL_VITA_FULL_LINK
+        if ((pad.buttons & SCE_CTRL_SELECT) && !(prev_buttons & SCE_CTRL_SELECT)) {
+            unsigned int rc;
+            mfl_vita_log("=== [SELECT] Launching app_initialise_on_bootup() ===\n");
+            rc = app_initialise_on_bootup(0, 0, "", 1);
+            mfl_vita_log("=== app_initialise_on_bootup() returned 0x%08x ===\n", rc);
+        }
+#endif
 
         if ((pad.buttons & SCE_CTRL_SQUARE) && !(prev_buttons & SCE_CTRL_SQUARE)) {
             if (active_idx == 0 && track_asset.loaded)

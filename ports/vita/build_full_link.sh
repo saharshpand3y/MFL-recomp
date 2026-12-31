@@ -59,6 +59,12 @@ subprocess.run(['arm-vita-eabi-ar', 'rcs', archive, '@' + rsp], check=True)
 print(f"Archived {len(objs)} objects -> {archive}")
 PY
 
+arm-vita-eabi-gcc -std=gnu11 -O2 -DVITA=1 -DMFL_VITA_FULL_LINK=1 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard \
+  -ffunction-sections -fdata-sections \
+  -I"$ROOT/ports/vita" -I"$ROOT/src" -I"$ROOT/src/include" \
+  -I"$ROOT/third_party/lua/src40/include" -I"$ROOT/third_party/libpng/src" -I"$ROOT/third_party/zlib/src" \
+  -c "$ROOT/ports/vita/vita_main.c" -o "$BUILD/vita_main_full.o"
+
 arm-vita-eabi-gcc -std=gnu11 -O2 -DVITA=1 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard \
   -ffunction-sections -fdata-sections -I"$ROOT/ports/vita" \
   -c "$ROOT/ports/vita/vita_link_stubs.c" -o "$BUILD/vita_link_stubs.o"
@@ -67,7 +73,7 @@ arm-vita-eabi-gcc -std=gnu11 -O2 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard \
   -Wl,-z,separate-code -Wl,-z,max-page-size=0x1000 \
   -Wl,--allow-multiple-definition \
   -Wl,--start-group \
-  "$BUILD/CMakeFiles/MFLng-vita.dir/vita_main.c.obj" \
+  "$BUILD/vita_main_full.o" \
   "$BUILD/CMakeFiles/MFLng-vita.dir/vita_piz.c.obj" \
   "$BUILD/CMakeFiles/MFLng-vita.dir/vita_rw.c.obj" \
   "$BUILD/CMakeFiles/MFLng-vita.dir/vita_rws.c.obj" \

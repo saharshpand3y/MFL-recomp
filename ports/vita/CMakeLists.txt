@@ -117,6 +117,7 @@ add_library(mfl_vita_rw_core STATIC
     vita_rw_core.c
     vita_d3d9_vitagl.c
     vita_piz_fs.c
+    vita_runtime_bridge.c
 )
 target_link_libraries(mfl_vita_rw_core PUBLIC mfl_vita_platform_shim)
 target_include_directories(mfl_vita_rw_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")

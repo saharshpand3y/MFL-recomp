@@ -226,7 +226,6 @@ int ClumpInitLightExt(void) { mfl_vita_stub_hit("ClumpInitLightExt"); return 0; 
 int collision_cb_closest_atomic_triangle(void) { mfl_vita_stub_hit("collision_cb_closest_atomic_triangle"); return 0; }
 int collision_cb_closest_triangle(void) { mfl_vita_stub_hit("collision_cb_closest_triangle"); return 0; }
 int collision_cb_collect_triangles(void) { mfl_vita_stub_hit("collision_cb_collect_triangles"); return 0; }
-int controller_present(void) { mfl_vita_stub_hit("controller_present"); return 0; }
 int __crtExitProcess(void) { mfl_vita_stub_hit("__crtExitProcess"); return 0; }
 int __crtInitCritSecAndSpinCount(void) { mfl_vita_stub_hit("__crtInitCritSecAndSpinCount"); return 0; }
 int _ctime64(void) { mfl_vita_stub_hit("_ctime64"); return 0; }
@@ -669,11 +668,8 @@ int Present(void) { mfl_vita_stub_hit("Present"); return 0; }
 int PVSCalculateSectorBounds(void) { mfl_vita_stub_hit("PVSCalculateSectorBounds"); return 0; }
 int _rand(void) { mfl_vita_stub_hit("_rand"); return 0; }
 int replay_save_00413d10(void) { mfl_vita_stub_hit("replay_save_00413d10"); return 0; }
-int RpAtomicDestroy_00545d00(void) { mfl_vita_stub_hit("RpAtomicDestroy_00545d00"); return 0; }
 int _rpAtomicFreeListBlockSize(void) { mfl_vita_stub_hit("_rpAtomicFreeListBlockSize"); return 0; }
 int _rpAtomicFreeListPreallocBlocks(void) { mfl_vita_stub_hit("_rpAtomicFreeListPreallocBlocks"); return 0; }
-int RpAtomicSetStreamAlwaysCallBack(void) { mfl_vita_stub_hit("RpAtomicSetStreamAlwaysCallBack"); return 0; }
-int RpAtomicSetStreamRightsCallBack(void) { mfl_vita_stub_hit("RpAtomicSetStreamRightsCallBack"); return 0; }
 int _rpBinaryWorldClose(void) { mfl_vita_stub_hit("_rpBinaryWorldClose"); return 0; }
 int _rpBinaryWorldOpen(void) { mfl_vita_stub_hit("_rpBinaryWorldOpen"); return 0; }
 int rpclump_clone(void) { mfl_vita_stub_hit("rpclump_clone"); return 0; }
@@ -681,7 +677,6 @@ int _rpClumpClose(void) { mfl_vita_stub_hit("_rpClumpClose"); return 0; }
 int _rpClumpFreeListBlockSize(void) { mfl_vita_stub_hit("_rpClumpFreeListBlockSize"); return 0; }
 int _rpClumpFreeListPreallocBlocks(void) { mfl_vita_stub_hit("_rpClumpFreeListPreallocBlocks"); return 0; }
 int _rpClumpOpen(void) { mfl_vita_stub_hit("_rpClumpOpen"); return 0; }
-int RpClumpRegisterPlugin(void) { mfl_vita_stub_hit("RpClumpRegisterPlugin"); return 0; }
 int _rpCollisionGeometrySetCollTree(void) { mfl_vita_stub_hit("_rpCollisionGeometrySetCollTree"); return 0; }
 int _rpCollTreeDestroy(void) { mfl_vita_stub_hit("_rpCollTreeDestroy"); return 0; }
 int _rpCollTreeStreamReadPre36001(void) { mfl_vita_stub_hit("_rpCollTreeStreamReadPre36001"); return 0; }
@@ -1136,10 +1131,6 @@ int rwFrameSyncHierarchyLTM(void) { mfl_vita_stub_hit("rwFrameSyncHierarchyLTM")
 int RwFseek_00560f10(void) { mfl_vita_stub_hit("RwFseek_00560f10"); return 0; }
 int RwFwrite_00560eb0(void) { mfl_vita_stub_hit("RwFwrite_00560eb0"); return 0; }
 int _RwHasStencilBuffer(void) { mfl_vita_stub_hit("_RwHasStencilBuffer"); return 0; }
-int _rwIm3DCreatePlatformRenderPipelines(void) { mfl_vita_stub_hit("_rwIm3DCreatePlatformRenderPipelines"); return 0; }
-int _rwIm3DCreatePlatformTransformPipeline(void) { mfl_vita_stub_hit("_rwIm3DCreatePlatformTransformPipeline"); return 0; }
-int _rwIm3DDestroyPlatformRenderPipelines(void) { mfl_vita_stub_hit("_rwIm3DDestroyPlatformRenderPipelines"); return 0; }
-int _rwIm3DDestroyPlatformTransformPipeline(void) { mfl_vita_stub_hit("_rwIm3DDestroyPlatformTransformPipeline"); return 0; }
 int RwImageApplyMask(void) { mfl_vita_stub_hit("RwImageApplyMask"); return 0; }
 int rwImageClose(void) { mfl_vita_stub_hit("rwImageClose"); return 0; }
 int RwImageCopy(void) { mfl_vita_stub_hit("RwImageCopy"); return 0; }
@@ -1242,11 +1233,7 @@ int rwp_world_set_bit_5c(void) { mfl_vita_stub_hit("rwp_world_set_bit_5c"); retu
 int rwp_world_set_bit_60_64(void) { mfl_vita_stub_hit("rwp_world_set_bit_60_64"); return 0; }
 int _rwRasterConvTable(void) { mfl_vita_stub_hit("_rwRasterConvTable"); return 0; }
 int _rwRasterFreeListBlockSize(void) { mfl_vita_stub_hit("_rwRasterFreeListBlockSize"); return 0; }
-int RwRasterGetCurrentContext(void) { mfl_vita_stub_hit("RwRasterGetCurrentContext"); return 0; }
-int RwRasterGetNumLevels(void) { mfl_vita_stub_hit("RwRasterGetNumLevels"); return 0; }
-int RwRasterLockPalette(void) { mfl_vita_stub_hit("RwRasterLockPalette"); return 0; }
 int rwRasterOpen(void) { mfl_vita_stub_hit("rwRasterOpen"); return 0; }
-int RwRasterSubRaster(void) { mfl_vita_stub_hit("RwRasterSubRaster"); return 0; }
 int rwResourcesPurge(void) { mfl_vita_stub_hit("rwResourcesPurge"); return 0; }
 int rw_second_field(void) { mfl_vita_stub_hit("rw_second_field"); return 0; }
 int rwSListCreate(void) { mfl_vita_stub_hit("rwSListCreate"); return 0; }
@@ -1309,8 +1296,6 @@ int SkinAtomicWrite(void) { mfl_vita_stub_hit("SkinAtomicWrite"); return 0; }
 int SkinGeometryCopy(void) { mfl_vita_stub_hit("SkinGeometryCopy"); return 0; }
 int SkinGeometryWrite(void) { mfl_vita_stub_hit("SkinGeometryWrite"); return 0; }
 int sound_stream_state(void) { mfl_vita_stub_hit("sound_stream_state"); return 0; }
-int sound_voice_set_enabled(void) { mfl_vita_stub_hit("sound_voice_set_enabled"); return 0; }
-int sound_voice_set_float_param(void) { mfl_vita_stub_hit("sound_voice_set_float_param"); return 0; }
 int _splCreateSpline(void) { mfl_vita_stub_hit("_splCreateSpline"); return 0; }
 int SplineClose(void) { mfl_vita_stub_hit("SplineClose"); return 0; }
 int spline_object_destroy(void) { mfl_vita_stub_hit("spline_object_destroy"); return 0; }

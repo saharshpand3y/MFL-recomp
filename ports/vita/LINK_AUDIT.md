@@ -43,6 +43,10 @@ All **4,233 / 4,233** game `.c` files compile and link into a single valid Sony 
 * `ports/vita/vita_d3d9_vitagl.c`: real `vitaGL`-backed implementations of `_rwD3D9Im2DRenderPrimitive` (960×544 ortho screen-space quads/menus/HUD), `_rwD3D9RenderStateVertexAlphaEnable`, `_rwD3D9RenderStateOpen`/`Reset`/`FlushCache`, `_rwD3D9RWGetRenderState`, `_rwD3D9BeginScene`, `_rwD3D9Im2DRenderOpen`/`Close`, `_rwD3D9Im3DRenderOpen`/`Close`, `_rwD3D9SetRenderTarget`, `RwD3D9SetRenderTarget`, `rwD3D9RasterRenderQuad`/`Generic`.
 * `ports/vita/vita_piz_fs.c`: real adapter wiring `piz_fs_create_004c67c0`, `piz_close_archive_004c6920`, `piz_find_entry_size_004c6a70`, `piz_reset_counters`, `piz_set_progress_callback_004c6790` to `vita_piz.{h,c}` (with case-insensitive Vita path resolution).
 * Removed 20 replaced stubs from `ports/vita/vita_link_stubs.c`.
-* `ports/vita/build_full_link.sh` now caches compiled objects in `build-vita/full_objs/` and produces an installable **`build-vita/MFLng-vita-full.vpk` (1.3 MB, Title ID `MFLNG0002`)** via `vita-make-fself` + `vita-mksfoex` + `vita-pack-vpk`.
+* Updated `ports/vita/build_full_link.sh` now caches compiled objects in `build-vita/full_objs/` (~12 s incremental rebuild) and produces an installable **`build-vita/MFLng-vita-full.vpk` (1.3 MB, Title ID `MFLNG0002`)** via `vita-make-fself` + `vita-mksfoex` + `vita-pack-vpk`.
+
+## Milestone 14: Runtime Bridge & Live Boot-Trace Trigger
+* `ports/vita/vita_runtime_bridge.c`: replaced 15 more stubs with real Vita implementations (`controller_present` returning 1 for Player 0, `sound_voice_set_enabled`, `sound_voice_set_float_param`, `_rwIm3D*Platform*Pipelines`, `RwRasterGetNumLevels`/`GetCurrentContext`/`LockPalette`/`SubRaster`, `RpAtomicDestroy_00545d00`/`SetStream*CallBack`, `RpClumpRegisterPlugin`).
+* `ports/vita/vita_main.c` (`-DMFL_VITA_FULL_LINK=1` in `MFLng-vita-full.vpk`): pressing **Select** launches the real `app_initialise_on_bootup(0, 0, "", 1)` and records the exact `[STUB HIT] ...` trace in `ux0:data/mfl/vita_boot.log`.
 
 Detailed per-category symbol lists live under `ports/vita/link_audit/`.
