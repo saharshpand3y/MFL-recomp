@@ -79,6 +79,11 @@ static void held_fill(const char *exe)
 
 void mfl_resources_attach(void)
 {
+#if defined(__psp2__) || defined(VITA)
+  extern void mfl_vita_log(const char *fmt, ...);
+  mfl_vita_log("[mfl_resources_attach] Vita: skipping Win32 LoadLibraryExA resource attach (continuing bring-up)\n");
+  return;
+#else
   static char path[PATH_SIZE];
   static char text[sizeof k_missing + PATH_SIZE];
   unsigned long dir_len, n, i, written;
@@ -119,6 +124,7 @@ void mfl_resources_attach(void)
   mfl_crashlog_quiet_exit = 1;      /* told the player already: no crash report */
 #endif
   ExitProcess(1);
+#endif
 }
 
 #if MFL_FIX_CRASHLOG && _MSC_VER >= 1900

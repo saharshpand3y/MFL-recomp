@@ -9,6 +9,12 @@
 
 void log_print(char *_Str)
 {
+#if defined(__psp2__) || defined(VITA)
+  extern void mfl_vita_log(const char *fmt, ...);
+  if (_Str != 0) {
+    mfl_vita_log("[GAME] %s", _Str);
+  }
+#endif
   if (g_log_770f74 != (FILE *)0x0) {
     _fputs(_Str,g_log_770f74);
   }

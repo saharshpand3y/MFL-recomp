@@ -111,6 +111,10 @@ int mfl_vita_resolve_path(const char *root, const char *rel_win_path, char *out,
 
     snprintf(cur, sizeof(cur), "%s", root);
 
+    /* Strip optional Windows drive prefix (e.g. "d:\\toastart\\..."). */
+    if (isalpha((unsigned char)p[0]) && p[1] == ':')
+        p += 2;
+
     while (*p) {
         char seg[128];
         char matched[256];

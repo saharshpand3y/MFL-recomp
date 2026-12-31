@@ -351,7 +351,11 @@ int GetDiskFreeSpaceA(const char *r, uint32_t *spc, uint32_t *bps, uint32_t *fc,
  * --------------------------------------------------------------------------- */
 void *CoTaskMemAlloc(size_t sz) { return malloc(sz); }
 void CoTaskMemFree(void *p) { free(p); }
-void ExitProcess(uint32_t code) { (void)code; sceKernelExitProcess(0); }
+void ExitProcess(uint32_t code)
+{
+    mfl_vita_log("[ExitProcess] code=%u (0x%x)\n", code, code);
+    sceKernelExitProcess(0);
+}
 uint32_t GetLastError(void) { return g_last_error; }
 void OutputDebugStringA(const char *s) { if (s) mfl_vita_log("%s", s); }
 
