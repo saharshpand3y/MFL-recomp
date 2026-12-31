@@ -64,6 +64,7 @@ typedef struct {
     mfl_rw_scene scene;
     mfl_rw_txd txd;
     GLuint *gl_textures;
+    uint8_t *tex_has_alpha;
     float center[3];
     float radius;
     int loaded;
@@ -138,13 +139,27 @@ static void upload_txd_textures(loaded_asset *a)
     if (a->txd.count == 0)
         return;
     a->gl_textures = (GLuint *)calloc(a->txd.count, sizeof(GLuint));
-    if (!a->gl_textures)
+    a->tex_has_alpha = (uint8_t *)calloc(a->txd.count, sizeof(uint8_t));
+    if (!a->gl_textures || !a->tex_has_alpha) {
+        free(a->gl_textures);
+        free(a->tex_has_alpha);
+        a->gl_textures = 0;
+        a->tex_has_alpha = 0;
         return;
+    }
     glGenTextures((GLsizei)a->txd.count, a->gl_textures);
     for (i = 0; i < a->txd.count; i++) {
         const mfl_rw_texture *t = &a->txd.items[i];
+        uint32_t px, npx;
         if (!t->rgba || t->width == 0 || t->height == 0)
             continue;
+        npx = t->width * t->height;
+        for (px = 0; px < npx; px++) {
+            if (t->rgba[px * 4 + 3] < 250) {
+                a->tex_has_alpha[i] = 1;
+                break;
+            }
+        }
         glBindTexture(GL_TEXTURE_2D, a->gl_textures[i]);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -226,6 +241,7 @@ static void free_asset(loaded_asset *a)
     if (a->gl_textures && a->txd.count > 0)
         glDeleteTextures((GLsizei)a->txd.count, a->gl_textures);
     free(a->gl_textures);
+    free(a->tex_has_alpha);
     mfl_rw_free_txd(&a->txd);
     mfl_rw_free_scene(&a->scene);
     memset(a, 0, sizeof(*a));
@@ -278,37 +294,66 @@ static void set_lookat(float ex, float ey, float ez, float cx, float cy, float c
 static void render_asset(const loaded_asset *a)
 {
     uint32_t mi, bi;
+    int pass;
 
     glEnable(GL_DEPTH_TEST);
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
     glEnableClientState(GL_VERTEX_ARRAY);
     glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-    glEnableClientState(GL_COLOR_ARRAY);
 
-    for (mi = 0; mi < a->scene.mesh_count; mi++) {
-        const mfl_rw_mesh *mesh = &a->scene.meshes[mi];
-        if (!mesh->vertices || mesh->vertex_count == 0)
-            continue;
+    for (pass = 0; pass < 2; pass++) {
+        if (pass == 0) {
+            glDisable(GL_BLEND);
+            glDepthMask(GL_TRUE);
+        } else {
+            glEnable(GL_BLEND);
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            glDepthMask(GL_FALSE);
+        }
 
-        glVertexPointer(3, GL_FLOAT, (GLsizei)sizeof(mfl_rw_vertex), &mesh->vertices[0].x);
-        glTexCoordPointer(2, GL_FLOAT, (GLsizei)sizeof(mfl_rw_vertex), &mesh->vertices[0].u);
-        glColorPointer(4, GL_UNSIGNED_BYTE, (GLsizei)sizeof(mfl_rw_vertex), &mesh->vertices[0].r);
+        for (mi = 0; mi < a->scene.mesh_count; mi++) {
+            const mfl_rw_mesh *mesh = &a->scene.meshes[mi];
+            if (!mesh->vertices || mesh->vertex_count == 0)
+                continue;
 
-        for (bi = 0; bi < mesh->batch_count; bi++) {
-            const mfl_rw_batch *batch = &mesh->batches[bi];
-            int tid = -1;
-            if (batch->mat_id < a->scene.material_count) {
-                tid = mfl_rw_txd_find(&a->txd, a->scene.materials[batch->mat_id].tex_name);
+            glVertexPointer(3, GL_FLOAT, (GLsizei)sizeof(mfl_rw_vertex), &mesh->vertices[0].x);
+            glTexCoordPointer(2, GL_FLOAT, (GLsizei)sizeof(mfl_rw_vertex), &mesh->vertices[0].u);
+            glColorPointer(4, GL_UNSIGNED_BYTE, (GLsizei)sizeof(mfl_rw_vertex), &mesh->vertices[0].r);
+
+            for (bi = 0; bi < mesh->batch_count; bi++) {
+                const mfl_rw_batch *batch = &mesh->batches[bi];
+                const mfl_rw_material *mat = (batch->mat_id < a->scene.material_count)
+                                                 ? &a->scene.materials[batch->mat_id]
+                                                 : 0;
+                int tid = mat ? mfl_rw_txd_find(&a->txd, mat->tex_name) : -1;
+                int has_tex = (tid >= 0 && a->gl_textures && a->gl_textures[tid] != 0);
+                int is_alpha = (has_tex && a->tex_has_alpha && a->tex_has_alpha[tid]) ||
+                               (mat && mat->color[3] < 250);
+
+                if (is_alpha != pass)
+                    continue;
+
+                if (has_tex) {
+                    glEnable(GL_TEXTURE_2D);
+                    glBindTexture(GL_TEXTURE_2D, a->gl_textures[tid]);
+                    glEnableClientState(GL_COLOR_ARRAY);
+                } else {
+                    /* Untextured RW materials carry their diffuse RGBA in mat->color rather than prelit verts. */
+                    glDisable(GL_TEXTURE_2D);
+                    glDisableClientState(GL_COLOR_ARRAY);
+                    if (mat)
+                        glColor4ub(mat->color[0], mat->color[1], mat->color[2], mat->color[3]);
+                    else
+                        glColor4ub(255, 255, 255, 255);
+                }
+                glDrawElements(GL_TRIANGLES, (GLsizei)batch->index_count, GL_UNSIGNED_SHORT, batch->indices);
             }
-            if (tid >= 0 && a->gl_textures && a->gl_textures[tid] != 0) {
-                glEnable(GL_TEXTURE_2D);
-                glBindTexture(GL_TEXTURE_2D, a->gl_textures[tid]);
-            } else {
-                glDisable(GL_TEXTURE_2D);
-            }
-            glDrawElements(GL_TRIANGLES, (GLsizei)batch->index_count, GL_UNSIGNED_SHORT, batch->indices);
         }
     }
 
+    glColor4ub(255, 255, 255, 255);
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
     glDisable(GL_TEXTURE_2D);
     glDisableClientState(GL_COLOR_ARRAY);
     glDisableClientState(GL_TEXTURE_COORD_ARRAY);
@@ -356,10 +401,11 @@ int main(int argc, char *argv[])
     }
 
     mfl_vita_log("Calling vglInitExtended(%dx%d)...\n", VITA_SCREEN_W, VITA_SCREEN_H);
-    if (!vglInitExtended(0, VITA_SCREEN_W, VITA_SCREEN_H, 0x1000000, SCE_GXM_MULTISAMPLE_NONE)) {
-        mfl_vita_log("ERROR: vglInitExtended failed!\n");
+    /* In this vitaGL build, vglInitExtended returns GL_TRUE only if resolution was clamped to display max. */
+    if (vglInitExtended(0, VITA_SCREEN_W, VITA_SCREEN_H, 0x1000000, SCE_GXM_MULTISAMPLE_NONE)) {
+        mfl_vita_log("vglInitExtended OK (clamped to max display resolution)\n");
     } else {
-        mfl_vita_log("vglInitExtended OK\n");
+        mfl_vita_log("vglInitExtended OK (%dx%d exact)\n", VITA_SCREEN_W, VITA_SCREEN_H);
     }
     glViewport(0, 0, VITA_SCREEN_W, VITA_SCREEN_H);
 
