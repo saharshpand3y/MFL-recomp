@@ -39,4 +39,10 @@ All **4,233 / 4,233** game `.c` files compile and link into a single valid Sony 
 * Full remaining stub list saved in `ports/vita/link_audit/remaining_stubs_1451.txt`.
 * Static memory footprint is only **~7.9 MB** (`2.05 MB` text, `10 KB` data, `5.82 MB` bss) out of the PS Vita's 512 MB RAM.
 
+## Milestone 13: Installable `MFLng-vita-full.vpk` + Real `vitaGL` Im2D & `piz_*` Layers
+* `ports/vita/vita_d3d9_vitagl.c`: real `vitaGL`-backed implementations of `_rwD3D9Im2DRenderPrimitive` (960×544 ortho screen-space quads/menus/HUD), `_rwD3D9RenderStateVertexAlphaEnable`, `_rwD3D9RenderStateOpen`/`Reset`/`FlushCache`, `_rwD3D9RWGetRenderState`, `_rwD3D9BeginScene`, `_rwD3D9Im2DRenderOpen`/`Close`, `_rwD3D9Im3DRenderOpen`/`Close`, `_rwD3D9SetRenderTarget`, `RwD3D9SetRenderTarget`, `rwD3D9RasterRenderQuad`/`Generic`.
+* `ports/vita/vita_piz_fs.c`: real adapter wiring `piz_fs_create_004c67c0`, `piz_close_archive_004c6920`, `piz_find_entry_size_004c6a70`, `piz_reset_counters`, `piz_set_progress_callback_004c6790` to `vita_piz.{h,c}` (with case-insensitive Vita path resolution).
+* Removed 20 replaced stubs from `ports/vita/vita_link_stubs.c`.
+* `ports/vita/build_full_link.sh` now caches compiled objects in `build-vita/full_objs/` and produces an installable **`build-vita/MFLng-vita-full.vpk` (1.3 MB, Title ID `MFLNG0002`)** via `vita-make-fself` + `vita-mksfoex` + `vita-pack-vpk`.
+
 Detailed per-category symbol lists live under `ports/vita/link_audit/`.

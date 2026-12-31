@@ -93,4 +93,7 @@ arm-vita-eabi-gcc -std=gnu11 -O2 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard \
 
 arm-vita-eabi-size "$BUILD/MFLng-vita-full.elf"
 vita-elf-create "$BUILD/MFLng-vita-full.elf" "$BUILD/MFLng-vita-full.velf"
-echo "SUCCESS: $BUILD/MFLng-vita-full.velf"
+vita-make-fself -c -s "$BUILD/MFLng-vita-full.velf" "$BUILD/MFLng-vita-full.self"
+vita-mksfoex -s TITLE_ID=MFLNG0002 "MFLng Full-Link (Vita)" "$BUILD/MFLng-vita-full.sfo"
+vita-pack-vpk -s "$BUILD/MFLng-vita-full.sfo" -b "$BUILD/MFLng-vita-full.self" "$BUILD/MFLng-vita-full.vpk"
+echo "SUCCESS: $BUILD/MFLng-vita-full.vpk"

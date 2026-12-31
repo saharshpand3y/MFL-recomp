@@ -662,11 +662,6 @@ int NumShadersInCache(void) { mfl_vita_stub_hit("NumShadersInCache"); return 0; 
 int NumVertexDeclarations(void) { mfl_vita_stub_hit("NumVertexDeclarations"); return 0; }
 int PaletteIndexFree(void) { mfl_vita_stub_hit("PaletteIndexFree"); return 0; }
 int PalettizeMipmaps(void) { mfl_vita_stub_hit("PalettizeMipmaps"); return 0; }
-int piz_close_archive_004c6920(void) { mfl_vita_stub_hit("piz_close_archive_004c6920"); return 0; }
-int piz_find_entry_size_004c6a70(void) { mfl_vita_stub_hit("piz_find_entry_size_004c6a70"); return 0; }
-int piz_fs_create_004c67c0(void) { mfl_vita_stub_hit("piz_fs_create_004c67c0"); return 0; }
-int piz_reset_counters(void) { mfl_vita_stub_hit("piz_reset_counters"); return 0; }
-int piz_set_progress_callback_004c6790(void) { mfl_vita_stub_hit("piz_set_progress_callback_004c6790"); return 0; }
 int player_car_0__matrices_0_(void) { mfl_vita_stub_hit("player_car_0__matrices_0_"); return 0; }
 int player_car_0__matrices_12_(void) { mfl_vita_stub_hit("player_car_0__matrices_12_"); return 0; }
 int points_centroid(void) { mfl_vita_stub_hit("points_centroid"); return 0; }
@@ -1032,7 +1027,6 @@ int _rwChunkGroupFListPreallocBlocks(void) { mfl_vita_stub_hit("_rwChunkGroupFLi
 int _RwD3D9ActiveViewProjTransform(void) { mfl_vita_stub_hit("_RwD3D9ActiveViewProjTransform"); return 0; }
 int _RwD3D9AdapterInformation(void) { mfl_vita_stub_hit("_RwD3D9AdapterInformation"); return 0; }
 int _rwD3D9AtomicDefaultLightingCallback(void) { mfl_vita_stub_hit("_rwD3D9AtomicDefaultLightingCallback"); return 0; }
-int _rwD3D9BeginScene(void) { mfl_vita_stub_hit("_rwD3D9BeginScene"); return 0; }
 int RwD3D9CameraAttachWindow(void) { mfl_vita_stub_hit("RwD3D9CameraAttachWindow"); return 0; }
 int RwD3D9CameraIsBBoxFullyInsideFrustum(void) { mfl_vita_stub_hit("RwD3D9CameraIsBBoxFullyInsideFrustum"); return 0; }
 int RwD3D9CameraIsSphereFullyInsideFrustum(void) { mfl_vita_stub_hit("RwD3D9CameraIsSphereFullyInsideFrustum"); return 0; }
@@ -1073,11 +1067,6 @@ int rwD3D9FpuSavedControlWord(void) { mfl_vita_stub_hit("rwD3D9FpuSavedControlWo
 int RwD3D9GetCaps(void) { mfl_vita_stub_hit("RwD3D9GetCaps"); return 0; }
 int RwD3D9GetCurrentD3DDevice(void) { mfl_vita_stub_hit("RwD3D9GetCurrentD3DDevice"); return 0; }
 int RwD3D9GetTransform(void) { mfl_vita_stub_hit("RwD3D9GetTransform"); return 0; }
-int _rwD3D9Im2DRenderClose(void) { mfl_vita_stub_hit("_rwD3D9Im2DRenderClose"); return 0; }
-int _rwD3D9Im2DRenderOpen(void) { mfl_vita_stub_hit("_rwD3D9Im2DRenderOpen"); return 0; }
-int _rwD3D9Im2DRenderPrimitive(void) { mfl_vita_stub_hit("_rwD3D9Im2DRenderPrimitive"); return 0; }
-int _rwD3D9Im3DRenderClose(void) { mfl_vita_stub_hit("_rwD3D9Im3DRenderClose"); return 0; }
-int _rwD3D9Im3DRenderOpen(void) { mfl_vita_stub_hit("_rwD3D9Im3DRenderOpen"); return 0; }
 int _rwD3D9ImageGetFromRaster(void) { mfl_vita_stub_hit("_rwD3D9ImageGetFromRaster"); return 0; }
 int rwD3D9IndexBuffer32bitsCreate(void) { mfl_vita_stub_hit("rwD3D9IndexBuffer32bitsCreate"); return 0; }
 int _rwD3D9LastFVFUsed(void) { mfl_vita_stub_hit("_rwD3D9LastFVFUsed"); return 0; }
@@ -1105,15 +1094,8 @@ int _rwD3D9RasterDestroy(void) { mfl_vita_stub_hit("_rwD3D9RasterDestroy"); retu
 int _rwD3D9RasterLock(void) { mfl_vita_stub_hit("_rwD3D9RasterLock"); return 0; }
 int _rwD3D9RasterOpen(void) { mfl_vita_stub_hit("_rwD3D9RasterOpen"); return 0; }
 int _rwD3D9RasterPluginAttach_004df7b0(void) { mfl_vita_stub_hit("_rwD3D9RasterPluginAttach_004df7b0"); return 0; }
-int rwD3D9RasterRenderGeneric(void) { mfl_vita_stub_hit("rwD3D9RasterRenderGeneric"); return 0; }
-int rwD3D9RasterRenderQuad(void) { mfl_vita_stub_hit("rwD3D9RasterRenderQuad"); return 0; }
 int _rwD3D9RasterSetFromImage(void) { mfl_vita_stub_hit("_rwD3D9RasterSetFromImage"); return 0; }
 int _rwD3D9RasterUnlock(void) { mfl_vita_stub_hit("_rwD3D9RasterUnlock"); return 0; }
-int _rwD3D9RenderStateFlushCache(void) { mfl_vita_stub_hit("_rwD3D9RenderStateFlushCache"); return 0; }
-int rwD3D9RenderStateFlushCache(void) { mfl_vita_stub_hit("rwD3D9RenderStateFlushCache"); return 0; }
-int _rwD3D9RenderStateOpen(void) { mfl_vita_stub_hit("_rwD3D9RenderStateOpen"); return 0; }
-int _rwD3D9RenderStateReset(void) { mfl_vita_stub_hit("_rwD3D9RenderStateReset"); return 0; }
-int _rwD3D9RenderStateVertexAlphaEnable(void) { mfl_vita_stub_hit("_rwD3D9RenderStateVertexAlphaEnable"); return 0; }
 int _RwD3D9RenderSurface(void) { mfl_vita_stub_hit("_RwD3D9RenderSurface"); return 0; }
 int _rwD3D9ResourceEntryInstanceDataDestroy(void) { mfl_vita_stub_hit("_rwD3D9ResourceEntryInstanceDataDestroy"); return 0; }
 int _rwD3D9RGBToPixel(void) { mfl_vita_stub_hit("_rwD3D9RGBToPixel"); return 0; }
@@ -1121,8 +1103,6 @@ int _rwD3D9RWGetRasterStage(void) { mfl_vita_stub_hit("_rwD3D9RWGetRasterStage")
 int _rwD3D9RWSetRasterStage(void) { mfl_vita_stub_hit("_rwD3D9RWSetRasterStage"); return 0; }
 int _rwD3D9SetDepthStencilSurface(void) { mfl_vita_stub_hit("_rwD3D9SetDepthStencilSurface"); return 0; }
 int RwD3D9SetLight(void) { mfl_vita_stub_hit("RwD3D9SetLight"); return 0; }
-int _rwD3D9SetRenderTarget(void) { mfl_vita_stub_hit("_rwD3D9SetRenderTarget"); return 0; }
-int RwD3D9SetRenderTarget(void) { mfl_vita_stub_hit("RwD3D9SetRenderTarget"); return 0; }
 int _rwD3D9SetStreams(void) { mfl_vita_stub_hit("_rwD3D9SetStreams"); return 0; }
 int RwD3D9SetStreamSource(void) { mfl_vita_stub_hit("RwD3D9SetStreamSource"); return 0; }
 int RwD3D9SetSurfaceProperties(void) { mfl_vita_stub_hit("RwD3D9SetSurfaceProperties"); return 0; }
