@@ -97,6 +97,14 @@ add_library(mfl_vita_platform_shim STATIC
 target_include_directories(mfl_vita_platform_shim PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 
 # ---------------------------------------------------------------------------
+# PS Vita generated float/double constants + zero-initialized global BSS (3,948 symbols)
+# ---------------------------------------------------------------------------
+add_library(mfl_vita_globals STATIC
+    vita_consts.c
+    vita_globals_bss.c
+)
+
+# ---------------------------------------------------------------------------
 # Vita bring-up executable & VPK
 # ---------------------------------------------------------------------------
 add_executable(${PROJECT_NAME}
