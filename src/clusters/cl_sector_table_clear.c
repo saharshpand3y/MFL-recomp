@@ -87,6 +87,7 @@ undefined4 sector_table_clear(void)
 }
 
 /* sector_table_count_entries_r: C -> original sector_table_count_entries (registers edx,eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int sector_table_count_entries_r(int p0, char * p1)
 {
     __asm {
@@ -96,3 +97,10 @@ __declspec(naked) int sector_table_count_entries_r(int p0, char * p1)
         ret
     }
 }
+#else
+int sector_table_count_entries_r(int p0, char * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, char *))(void *)sector_table_count_entries)(p0, p1);
+}
+#endif

@@ -131,6 +131,7 @@ void shockwave_load_models(void)
 }
 
 /* effect_sprite_reset_r: C -> original effect_sprite_reset (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int effect_sprite_reset_r(undefined4 * p0)
 {
     __asm {
@@ -139,3 +140,10 @@ __declspec(naked) int effect_sprite_reset_r(undefined4 * p0)
         ret
     }
 }
+#else
+int effect_sprite_reset_r(undefined4 * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined4 *))(void *)effect_sprite_reset)(p0);
+}
+#endif

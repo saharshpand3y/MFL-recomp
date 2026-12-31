@@ -97,6 +97,7 @@ void course_collision_object_build(CollisionRecord *record, CollisionOwner *owne
 }
 
 /* course_mesh_triangle_normals_build_r: C -> original course_mesh_triangle_normals_build (registers edx,ecx,ebx,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_mesh_triangle_normals_build_r(unsigned short * p0, float * p1, float * p2, int p3)
 {
     __asm {
@@ -111,8 +112,16 @@ __declspec(naked) void course_mesh_triangle_normals_build_r(unsigned short * p0,
         ret
     }
 }
+#else
+void course_mesh_triangle_normals_build_r(unsigned short * p0, float * p1, float * p2, int p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(unsigned short *, float *, float *, int))(void *)course_mesh_triangle_normals_build)(p0, p1, p2, p3);
+}
+#endif
 
 /* course_collision_edges_build_r: C -> original course_collision_edges_build (registers eax,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_collision_edges_build_r(int p0, void * p1, unsigned short * p2)
 {
     __asm {
@@ -124,3 +133,10 @@ __declspec(naked) void course_collision_edges_build_r(int p0, void * p1, unsigne
         ret
     }
 }
+#else
+void course_collision_edges_build_r(int p0, void * p1, unsigned short * p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int, void *, unsigned short *))(void *)course_collision_edges_build)(p0, p1, p2);
+}
+#endif

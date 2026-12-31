@@ -44,6 +44,7 @@ void ui_text_draw_wide_a(undefined4 wide_text,undefined4 colour,float text_scale
 }
 
 /* ui_rt2d_wide_string_copy_r: C -> original ui_rt2d_wide_string_copy (registers eax,ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int ui_rt2d_wide_string_copy_r(byte * p0, ushort * p1)
 {
     __asm {
@@ -53,3 +54,10 @@ __declspec(naked) int ui_rt2d_wide_string_copy_r(byte * p0, ushort * p1)
         ret
     }
 }
+#else
+int ui_rt2d_wide_string_copy_r(byte * p0, ushort * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(byte *, ushort *))(void *)ui_rt2d_wide_string_copy)(p0, p1);
+}
+#endif

@@ -45,6 +45,7 @@ void weapon_effect_scale_by_camera_distance_n(int effect)
 }
 
 /* entry thunk at the original address of weapon_effect_scale_by_camera_distance: register inputs (edi) -> natural C weapon_effect_scale_by_camera_distance_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void weapon_effect_scale_by_camera_distance(void)
 {
     __asm {
@@ -54,3 +55,10 @@ __declspec(naked) void weapon_effect_scale_by_camera_distance(void)
         ret
     }
 }
+#else
+void weapon_effect_scale_by_camera_distance(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)weapon_effect_scale_by_camera_distance_n)();
+}
+#endif

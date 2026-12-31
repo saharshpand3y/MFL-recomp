@@ -21,6 +21,7 @@ void fx_dust_create_default(unsigned int id, RwTexture *texture, int unused)
 }
 
 /* entry thunk at the original address of fx_dust_create: register inputs (eax,ecx) -> natural C fx_dust_create_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void fx_dust_create(void)
 {
     __asm {
@@ -31,3 +32,10 @@ __declspec(naked) void fx_dust_create(void)
         ret
     }
 }
+#else
+void fx_dust_create(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)fx_dust_create_n)();
+}
+#endif

@@ -33,6 +33,7 @@ void load_debris_model(int *model_choice)
 }
 
 /* debris_slots_init_for_vehicle_r: C -> original debris_slots_init_for_vehicle (registers edi,eax,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void debris_slots_init_for_vehicle_r(void * p0, void * p1, int p2)
 {
     __asm {
@@ -46,3 +47,10 @@ __declspec(naked) void debris_slots_init_for_vehicle_r(void * p0, void * p1, int
         ret
     }
 }
+#else
+void debris_slots_init_for_vehicle_r(void * p0, void * p1, int p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void *, void *, int))(void *)debris_slots_init_for_vehicle)(p0, p1, p2);
+}
+#endif

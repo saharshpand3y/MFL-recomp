@@ -42,6 +42,7 @@ void d3d9_instance_render_callback_b_n(int *texture_holder, int *instance, int *
 }
 
 /* entry thunk at the original address of d3d9_instance_render_callback_b: register inputs (eax,esi,s0,s1) -> natural C d3d9_instance_render_callback_b_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void d3d9_instance_render_callback_b(void)
 {
     __asm {
@@ -54,3 +55,10 @@ __declspec(naked) void d3d9_instance_render_callback_b(void)
         ret
     }
 }
+#else
+void d3d9_instance_render_callback_b(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)d3d9_instance_render_callback_b_n)();
+}
+#endif

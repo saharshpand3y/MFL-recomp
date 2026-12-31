@@ -43,6 +43,7 @@ undefined4 __cdecl course_objects_test_sphere(undefined4 sphere)
 }
 
 /* planes_test_sphere_r: C -> original planes_test_sphere (registers ebx,eax,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) undefined4 planes_test_sphere_r(int p0, int p1, undefined4 p2)
 {
     __asm {
@@ -56,3 +57,10 @@ __declspec(naked) undefined4 planes_test_sphere_r(int p0, int p1, undefined4 p2)
         ret
     }
 }
+#else
+undefined4 planes_test_sphere_r(int p0, int p1, undefined4 p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((undefined4 (*)(int, int, undefined4))(void *)planes_test_sphere)(p0, p1, p2);
+}
+#endif

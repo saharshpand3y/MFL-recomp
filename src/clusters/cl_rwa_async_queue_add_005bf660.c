@@ -95,6 +95,7 @@ RwInt32 rwa_async_file_open_005bf6f0(const char *name, const char *mode, RwaAsyn
 }
 
 /* entry thunk at the original address of rwa_async_queue_add_005bf660: register inputs (eax,esi) -> natural C rwa_async_queue_add_005bf660_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_async_queue_add_005bf660(void)
 {
     __asm {
@@ -105,3 +106,10 @@ __declspec(naked) void rwa_async_queue_add_005bf660(void)
         ret
     }
 }
+#else
+void rwa_async_queue_add_005bf660(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_async_queue_add_005bf660_n)();
+}
+#endif

@@ -57,6 +57,7 @@ void fx_reset_slot_n(FxEffectSlot *slot, float *target)
 }
 
 /* bomb_explode_r: C -> original bomb_explode (registers esi,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void bomb_explode_r(FxEffectSlot * p0, float * p1)
 {
     __asm {
@@ -69,8 +70,16 @@ __declspec(naked) void bomb_explode_r(FxEffectSlot * p0, float * p1)
         ret
     }
 }
+#else
+void bomb_explode_r(FxEffectSlot * p0, float * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(FxEffectSlot *, float *))(void *)bomb_explode)(p0, p1);
+}
+#endif
 
 /* line_of_sight_between_r: C -> original line_of_sight_between (registers eax,edi,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int line_of_sight_between_r(FxEffectSlot * p0, float * p1, float p2, float p3)
 {
     __asm {
@@ -85,8 +94,16 @@ __declspec(naked) int line_of_sight_between_r(FxEffectSlot * p0, float * p1, flo
         ret
     }
 }
+#else
+int line_of_sight_between_r(FxEffectSlot * p0, float * p1, float p2, float p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(FxEffectSlot *, float *, float, float))(void *)line_of_sight_between)(p0, p1, p2, p3);
+}
+#endif
 
 /* entry thunk at the original address of fx_reset_slot: register inputs (ecx,eax) -> natural C fx_reset_slot_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void fx_reset_slot(void)
 {
     __asm {
@@ -97,3 +114,10 @@ __declspec(naked) void fx_reset_slot(void)
         ret
     }
 }
+#else
+void fx_reset_slot(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)fx_reset_slot_n)();
+}
+#endif

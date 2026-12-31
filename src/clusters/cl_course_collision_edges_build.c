@@ -128,6 +128,7 @@ void course_collision_edges_build_n(int tri_count, int *out_edges, ushort *tri_i
 }
 
 /* collision_edge_shares_vertex_pair_r: C -> original collision_edge_shares_vertex_pair (registers esi,edx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int collision_edge_shares_vertex_pair_r(int * p0, int * p1)
 {
     __asm {
@@ -139,8 +140,16 @@ __declspec(naked) int collision_edge_shares_vertex_pair_r(int * p0, int * p1)
         ret
     }
 }
+#else
+int collision_edge_shares_vertex_pair_r(int * p0, int * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int *, int *))(void *)collision_edge_shares_vertex_pair)(p0, p1);
+}
+#endif
 
 /* entry thunk at the original address of course_collision_edges_build: register inputs (eax,s0,s1) -> natural C course_collision_edges_build_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_collision_edges_build(void)
 {
     __asm {
@@ -152,3 +161,10 @@ __declspec(naked) void course_collision_edges_build(void)
         ret
     }
 }
+#else
+void course_collision_edges_build(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)course_collision_edges_build_n)();
+}
+#endif

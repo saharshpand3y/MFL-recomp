@@ -29,6 +29,7 @@ void d3d9_pipeline_create_a_cb_4a6860(undefined4 instance_arg, void *object, uns
 }
 
 /* d3d9_instance_render_dispatch_r: C -> original d3d9_instance_render_dispatch (registers eax,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int d3d9_instance_render_dispatch_r(int p0, undefined4 p1, undefined4 p2)
 {
     __asm {
@@ -40,3 +41,10 @@ __declspec(naked) int d3d9_instance_render_dispatch_r(int p0, undefined4 p1, und
         ret
     }
 }
+#else
+int d3d9_instance_render_dispatch_r(int p0, undefined4 p1, undefined4 p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, undefined4, undefined4))(void *)d3d9_instance_render_dispatch)(p0, p1, p2);
+}
+#endif

@@ -20,6 +20,7 @@ void effect_slot_init_with_ftol_n(unsigned char *colour, float a)
 }
 
 /* entry thunk at the original address of effect_slot_init_with_ftol: register inputs (esi,s0) -> natural C effect_slot_init_with_ftol_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void effect_slot_init_with_ftol(void)
 {
     __asm {
@@ -30,3 +31,10 @@ __declspec(naked) void effect_slot_init_with_ftol(void)
         ret
     }
 }
+#else
+void effect_slot_init_with_ftol(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)effect_slot_init_with_ftol_n)();
+}
+#endif

@@ -36,6 +36,7 @@ void joypads_release_all(void)
 }
 
 /* joypad_device_setup_r: C -> original joypad_device_setup (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int joypad_device_setup_r(int p0)
 {
     __asm {
@@ -46,3 +47,10 @@ __declspec(naked) int joypad_device_setup_r(int p0)
         ret
     }
 }
+#else
+int joypad_device_setup_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)joypad_device_setup)(p0);
+}
+#endif

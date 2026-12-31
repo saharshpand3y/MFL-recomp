@@ -128,6 +128,7 @@ void car_update_n(Car *car, int arg0, float dt, unsigned char *input, int unused
 }
 
 /* car_apply_forces_r: C -> original car_apply_forces (registers edi,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void car_apply_forces_r(Car * p0, float p1, RwMatrix * p2)
 {
     __asm {
@@ -141,8 +142,16 @@ __declspec(naked) void car_apply_forces_r(Car * p0, float p1, RwMatrix * p2)
         ret
     }
 }
+#else
+void car_apply_forces_r(Car * p0, float p1, RwMatrix * p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(Car *, float, RwMatrix *))(void *)car_apply_forces)(p0, p1, p2);
+}
+#endif
 
 /* car_update_drivetrain_r: C -> original car_update_drivetrain (registers esi,s0,s1,s2,s3) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int car_update_drivetrain_r(Car * p0, int p1, float p2, RwMatrix * p3, unsigned char * p4)
 {
     __asm {
@@ -158,8 +167,16 @@ __declspec(naked) int car_update_drivetrain_r(Car * p0, int p1, float p2, RwMatr
         ret
     }
 }
+#else
+int car_update_drivetrain_r(Car * p0, int p1, float p2, RwMatrix * p3, unsigned char * p4)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(Car *, int, float, RwMatrix *, unsigned char *))(void *)car_update_drivetrain)(p0, p1, p2, p3, p4);
+}
+#endif
 
 /* car_air_control_r: C -> original car_air_control (registers ecx,esi,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void car_air_control_r(Car * p0, RwMatrix * p1, float p2)
 {
     __asm {
@@ -173,8 +190,16 @@ __declspec(naked) void car_air_control_r(Car * p0, RwMatrix * p1, float p2)
         ret
     }
 }
+#else
+void car_air_control_r(Car * p0, RwMatrix * p1, float p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(Car *, RwMatrix *, float))(void *)car_air_control)(p0, p1, p2);
+}
+#endif
 
 /* entry thunk at the original address of car_update: register inputs (eax,s0,s1,s2,s3) -> natural C car_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void car_update(void)
 {
     __asm {
@@ -188,3 +213,10 @@ __declspec(naked) void car_update(void)
         ret
     }
 }
+#else
+void car_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)car_update_n)();
+}
+#endif

@@ -107,6 +107,7 @@ void weapon_effects_particles_update(void)
 }
 
 /* weapon_effect_scale_by_camera_distance_r: C -> original weapon_effect_scale_by_camera_distance (registers edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void weapon_effect_scale_by_camera_distance_r(struct WeaponEffectSlot * p0)
 {
     __asm {
@@ -117,3 +118,10 @@ __declspec(naked) void weapon_effect_scale_by_camera_distance_r(struct WeaponEff
         ret
     }
 }
+#else
+void weapon_effect_scale_by_camera_distance_r(struct WeaponEffectSlot * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(struct WeaponEffectSlot *))(void *)weapon_effect_scale_by_camera_distance)(p0);
+}
+#endif

@@ -181,6 +181,7 @@ void joypad_device_setup_n(undefined4 *pad)
 }
 
 /* entry thunk at the original address of joypad_device_setup: register inputs (esi) -> natural C joypad_device_setup_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void joypad_device_setup(void)
 {
     __asm {
@@ -190,3 +191,10 @@ __declspec(naked) void joypad_device_setup(void)
         ret
     }
 }
+#else
+void joypad_device_setup(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)joypad_device_setup_n)();
+}
+#endif

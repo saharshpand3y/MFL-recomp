@@ -34,6 +34,7 @@ void car_damage_at_local_point(int car, float amount, float *local_pos)
 }
 
 /* entry thunk at the original address of damage_add_clamped: register inputs (ecx,edx,s0) -> natural C damage_add_clamped_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void damage_add_clamped(void)
 {
     __asm {
@@ -49,3 +50,10 @@ __declspec(naked) void damage_add_clamped(void)
         ret
     }
 }
+#else
+void damage_add_clamped(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)damage_add_clamped_n)();
+}
+#endif

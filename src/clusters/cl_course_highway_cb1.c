@@ -413,6 +413,7 @@ blend:
 }
 
 /* SUB_00459f70_r: C -> original SUB_00459f70 (registers edx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void SUB_00459f70_r(struct HighwayCar * p0)
 {
     __asm {
@@ -421,8 +422,16 @@ __declspec(naked) void SUB_00459f70_r(struct HighwayCar * p0)
         ret
     }
 }
+#else
+void SUB_00459f70_r(struct HighwayCar * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(struct HighwayCar *))(void *)SUB_00459f70)(p0);
+}
+#endif
 
 /* SUB_00459fc0_r: C -> original SUB_00459fc0 (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void SUB_00459fc0_r(struct HighwayCar * p0)
 {
     __asm {
@@ -431,8 +440,16 @@ __declspec(naked) void SUB_00459fc0_r(struct HighwayCar * p0)
         ret
     }
 }
+#else
+void SUB_00459fc0_r(struct HighwayCar * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(struct HighwayCar *))(void *)SUB_00459fc0)(p0);
+}
+#endif
 
 /* SUB_00459dd0_r: C -> original SUB_00459dd0 (registers s0,s1,ebx,eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void * SUB_00459dd0_r(float * p0, float * p1, int p2, int p3)
 {
     __asm {
@@ -447,8 +464,16 @@ __declspec(naked) void * SUB_00459dd0_r(float * p0, float * p1, int p2, int p3)
         ret
     }
 }
+#else
+void * SUB_00459dd0_r(float * p0, float * p1, int p2, int p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((void * (*)(float *, float *, int, int))(void *)SUB_00459dd0)(p0, p1, p2, p3);
+}
+#endif
 
 /* SUB_00459f00_r: C -> original SUB_00459f00 (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void SUB_00459f00_r(struct HighwayCar * p0)
 {
     __asm {
@@ -457,8 +482,16 @@ __declspec(naked) void SUB_00459f00_r(struct HighwayCar * p0)
         ret
     }
 }
+#else
+void SUB_00459f00_r(struct HighwayCar * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(struct HighwayCar *))(void *)SUB_00459f00)(p0);
+}
+#endif
 
 /* SUB_00459500_r: C -> original SUB_00459500 (registers edx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void SUB_00459500_r(struct HighwayCar * p0)
 {
     __asm {
@@ -467,3 +500,10 @@ __declspec(naked) void SUB_00459500_r(struct HighwayCar * p0)
         ret
     }
 }
+#else
+void SUB_00459500_r(struct HighwayCar * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(struct HighwayCar *))(void *)SUB_00459500)(p0);
+}
+#endif

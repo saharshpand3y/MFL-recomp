@@ -286,6 +286,7 @@ LAB_00438bfa:
 }
 
 /* menu_item_list_find_index_current_r: C -> original menu_item_list_find_index_current (registers ebx,edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int menu_item_list_find_index_current_r(int p0, int p1)
 {
     __asm {
@@ -299,8 +300,16 @@ __declspec(naked) int menu_item_list_find_index_current_r(int p0, int p1)
         ret
     }
 }
+#else
+int menu_item_list_find_index_current_r(int p0, int p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int))(void *)menu_item_list_find_index_current)(p0, p1);
+}
+#endif
 
 /* menu_text_slot_set_r: C -> original menu_text_slot_set (registers eax,edx,s0,s1,s2) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int menu_text_slot_set_r(int * p0, int p1, int p2, int p3, int p4)
 {
     __asm {
@@ -314,8 +323,16 @@ __declspec(naked) int menu_text_slot_set_r(int * p0, int p1, int p2, int p3, int
         ret
     }
 }
+#else
+int menu_text_slot_set_r(int * p0, int p1, int p2, int p3, int p4)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int *, int, int, int, int))(void *)menu_text_slot_set)(p0, p1, p2, p3, p4);
+}
+#endif
 
 /* entry thunk at the original address of menu_button_prompts_build: register inputs (eax,esi,s0,s1) -> natural C menu_button_prompts_build_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void menu_button_prompts_build(void)
 {
     __asm {
@@ -328,3 +345,10 @@ __declspec(naked) void menu_button_prompts_build(void)
         ret
     }
 }
+#else
+void menu_button_prompts_build(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)menu_button_prompts_build_n)();
+}
+#endif

@@ -39,6 +39,7 @@ void particles_emit_random_n(int *slot, float *box)
 }
 
 /* entry thunk at the original address of particles_emit_random: register inputs (eax,esi) -> natural C particles_emit_random_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void particles_emit_random(void)
 {
     __asm {
@@ -49,3 +50,10 @@ __declspec(naked) void particles_emit_random(void)
         ret
     }
 }
+#else
+void particles_emit_random(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)particles_emit_random_n)();
+}
+#endif

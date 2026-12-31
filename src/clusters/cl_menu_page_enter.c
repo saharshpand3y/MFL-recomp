@@ -284,6 +284,7 @@ void menu_page_enter(int page, int kind)
 }
 
 /* menu_item_list_find_index_a_r: C -> original menu_item_list_find_index_a (registers edx,ebx,edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int menu_item_list_find_index_a_r(char * p0, unsigned int p1, int p2)
 {
     __asm {
@@ -298,8 +299,16 @@ __declspec(naked) int menu_item_list_find_index_a_r(char * p0, unsigned int p1, 
         ret
     }
 }
+#else
+int menu_item_list_find_index_a_r(char * p0, unsigned int p1, int p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(char *, unsigned int, int))(void *)menu_item_list_find_index_a)(p0, p1, p2);
+}
+#endif
 
 /* menu_count_items_r: C -> original menu_count_items (registers edx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int menu_count_items_r(char * p0)
 {
     __asm {
@@ -308,8 +317,16 @@ __declspec(naked) int menu_count_items_r(char * p0)
         ret
     }
 }
+#else
+int menu_count_items_r(char * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(char *))(void *)menu_count_items)(p0);
+}
+#endif
 
 /* menu_item_y_position_r: C -> original menu_item_y_position (registers eax,ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int menu_item_y_position_r(int p0, int p1)
 {
     __asm {
@@ -319,8 +336,16 @@ __declspec(naked) int menu_item_y_position_r(int p0, int p1)
         ret
     }
 }
+#else
+int menu_item_y_position_r(int p0, int p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int))(void *)menu_item_y_position)(p0, p1);
+}
+#endif
 
 /* menu_button_prompts_build_r: C -> original menu_button_prompts_build (registers eax,esi,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int menu_button_prompts_build_r(int p0, int * p1, int p2, int p3)
 {
     __asm {
@@ -335,3 +360,10 @@ __declspec(naked) int menu_button_prompts_build_r(int p0, int * p1, int p2, int 
         ret
     }
 }
+#else
+int menu_button_prompts_build_r(int p0, int * p1, int p2, int p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int *, int, int))(void *)menu_button_prompts_build)(p0, p1, p2, p3);
+}
+#endif

@@ -63,6 +63,7 @@ int rwa_stream_container_update_current_status_005c0130(char *container, void *u
 }
 
 /* _RwaStreamContainerGetRenderStatus_r: C -> original _RwaStreamContainerGetRenderStatus (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int _RwaStreamContainerGetRenderStatus_r(char * p0)
 {
     __asm {
@@ -71,8 +72,16 @@ __declspec(naked) int _RwaStreamContainerGetRenderStatus_r(char * p0)
         ret
     }
 }
+#else
+int _RwaStreamContainerGetRenderStatus_r(char * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(char *))(void *)_RwaStreamContainerGetRenderStatus)(p0);
+}
+#endif
 
 /* rwa_unit2452a0_005c0060_r: C -> original rwa_unit2452a0_005c0060 (registers ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int rwa_unit2452a0_005c0060_r(char * p0)
 {
     __asm {
@@ -81,8 +90,16 @@ __declspec(naked) int rwa_unit2452a0_005c0060_r(char * p0)
         ret
     }
 }
+#else
+int rwa_unit2452a0_005c0060_r(char * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(char *))(void *)rwa_unit2452a0_005c0060)(p0);
+}
+#endif
 
 /* entry thunk at the original address of rwa_stream_container_status_005c00a0: register inputs (eax) -> natural C rwa_stream_container_status_005c00a0_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_stream_container_status_005c00a0(void)
 {
     __asm {
@@ -92,3 +109,10 @@ __declspec(naked) void rwa_stream_container_status_005c00a0(void)
         ret
     }
 }
+#else
+void rwa_stream_container_status_005c00a0(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_stream_container_status_005c00a0_n)();
+}
+#endif

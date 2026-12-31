@@ -102,6 +102,7 @@ void video_draw_textured_quad_b_n(const float *min, const unsigned char *rgba, Q
 }
 
 /* entry thunk at the original address of video_draw_textured_quad_b: register inputs (ecx,eax,ebx,s0,s1) -> natural C video_draw_textured_quad_b_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void video_draw_textured_quad_b(void)
 {
     __asm {
@@ -115,3 +116,10 @@ __declspec(naked) void video_draw_textured_quad_b(void)
         ret
     }
 }
+#else
+void video_draw_textured_quad_b(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)video_draw_textured_quad_b_n)();
+}
+#endif

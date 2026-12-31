@@ -52,6 +52,7 @@ void ui_rt2d_text_map_special_chars_n(ushort *text, short *out)
 }
 
 /* entry thunk at the original address of ui_rt2d_text_map_special_chars: register inputs (eax,ebx) -> natural C ui_rt2d_text_map_special_chars_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void ui_rt2d_text_map_special_chars(void)
 {
     __asm {
@@ -62,3 +63,10 @@ __declspec(naked) void ui_rt2d_text_map_special_chars(void)
         ret
     }
 }
+#else
+void ui_rt2d_text_map_special_chars(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)ui_rt2d_text_map_special_chars_n)();
+}
+#endif

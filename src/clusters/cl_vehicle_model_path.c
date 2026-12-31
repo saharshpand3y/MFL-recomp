@@ -32,6 +32,7 @@ undefined * vehicle_model_path(undefined4 shuriken_id)
 }
 
 /* load_shuriken_r: C -> original load_shuriken (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) char * load_shuriken_r(int p0)
 {
     __asm {
@@ -42,3 +43,10 @@ __declspec(naked) char * load_shuriken_r(int p0)
         ret
     }
 }
+#else
+char * load_shuriken_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((char * (*)(int))(void *)load_shuriken)(p0);
+}
+#endif

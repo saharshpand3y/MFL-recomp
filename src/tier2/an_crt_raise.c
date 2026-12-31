@@ -93,7 +93,9 @@ int crt_raise(int signum)
   if (action == SIG_IGN) return 0;
   if (action == SIG_DFL) _exit(EXIT_ABORT);
   if (global) _lock(SIGNAL_LOCK);
+#if defined(_MSC_VER)
   __try {
+#endif
     if (signum == SIGFPE || signum == SIGSEGV || signum == SIGILL) {
       old_infoptrs = ptd->xcptinfoptrs;
       ptd->xcptinfoptrs = 0;
@@ -108,9 +110,13 @@ int crt_raise(int signum)
     } else {
       *slot = SIG_DFL;
     }
+#if defined(_MSC_VER)
   } __finally {
     if (global) _unlock(SIGNAL_LOCK);
   }
+#else
+  if (global) _unlock(SIGNAL_LOCK);
+#endif
   if (signum == SIGFPE)
     ((MflFpeHandler)action)(SIGFPE, ptd->fpecode);
   else

@@ -47,6 +47,7 @@ void hud_labels_render_all(void)
 }
 
 /* hud_label_draw_text_r: C -> original hud_label_draw_text (registers edi,s0,s1,s2,s3,s4,s5,s6,s7) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hud_label_draw_text_r(void * p0, undefined4 p1, undefined4 p2, void * p3, void * p4, void * p5, void * p6, float p7, int p8)
 {
     __asm {
@@ -66,3 +67,10 @@ __declspec(naked) int hud_label_draw_text_r(void * p0, undefined4 p1, undefined4
         ret
     }
 }
+#else
+int hud_label_draw_text_r(void * p0, undefined4 p1, undefined4 p2, void * p3, void * p4, void * p5, void * p6, float p7, int p8)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *, undefined4, undefined4, void *, void *, void *, void *, float, int))(void *)hud_label_draw_text)(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+}
+#endif

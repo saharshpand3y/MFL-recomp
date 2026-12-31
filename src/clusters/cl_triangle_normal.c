@@ -33,6 +33,7 @@ void triangle_normal_n(float *in_eax, float *in_edx, float *in_ecx, float *in_es
 }
 
 /* entry thunk at the original address of triangle_normal: register inputs (eax,edx,ecx,esi) -> natural C triangle_normal_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void triangle_normal(void)
 {
     __asm {
@@ -45,3 +46,10 @@ __declspec(naked) void triangle_normal(void)
         ret
     }
 }
+#else
+void triangle_normal(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)triangle_normal_n)();
+}
+#endif

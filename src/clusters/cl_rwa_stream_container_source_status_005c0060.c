@@ -22,6 +22,7 @@ int rwa_stream_container_source_status_005c0060_n(char *container)
 }
 
 /* entry thunk at the original address of rwa_stream_container_source_status_005c0060: register inputs (ecx) -> natural C rwa_stream_container_source_status_005c0060_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_stream_container_source_status_005c0060(void)
 {
     __asm {
@@ -31,3 +32,10 @@ __declspec(naked) void rwa_stream_container_source_status_005c0060(void)
         ret
     }
 }
+#else
+void rwa_stream_container_source_status_005c0060(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_stream_container_source_status_005c0060_n)();
+}
+#endif

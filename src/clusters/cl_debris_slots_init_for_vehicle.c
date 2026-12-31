@@ -32,6 +32,7 @@ void debris_slots_init_for_vehicle_n(int in_edi, undefined4 in_eax, undefined4 p
 }
 
 /* debris_slots_init_from_atomics_r: C -> original debris_slots_init_from_atomics (registers eax,ebx,ecx,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int debris_slots_init_from_atomics_r(undefined4 p0, int p1, undefined4 p2, int p3)
 {
     __asm {
@@ -46,8 +47,16 @@ __declspec(naked) int debris_slots_init_from_atomics_r(undefined4 p0, int p1, un
         ret
     }
 }
+#else
+int debris_slots_init_from_atomics_r(undefined4 p0, int p1, undefined4 p2, int p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined4, int, undefined4, int))(void *)debris_slots_init_from_atomics)(p0, p1, p2, p3);
+}
+#endif
 
 /* entry thunk at the original address of debris_slots_init_for_vehicle: register inputs (edi,eax,s0) -> natural C debris_slots_init_for_vehicle_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void debris_slots_init_for_vehicle(void)
 {
     __asm {
@@ -59,3 +68,10 @@ __declspec(naked) void debris_slots_init_for_vehicle(void)
         ret
     }
 }
+#else
+void debris_slots_init_for_vehicle(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)debris_slots_init_for_vehicle_n)();
+}
+#endif

@@ -49,6 +49,7 @@ float powerup_collision_vector_to_car_n(int car, RwV3d *out, PowerupObject *powe
 }
 
 /* entry thunk at the original address of powerup_collision_vector_to_car: register inputs (eax,esi,s0) -> natural C powerup_collision_vector_to_car_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void powerup_collision_vector_to_car(void)
 {
     __asm {
@@ -60,3 +61,10 @@ __declspec(naked) void powerup_collision_vector_to_car(void)
         ret
     }
 }
+#else
+void powerup_collision_vector_to_car(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)powerup_collision_vector_to_car_n)();
+}
+#endif

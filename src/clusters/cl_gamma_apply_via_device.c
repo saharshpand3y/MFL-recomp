@@ -34,6 +34,7 @@ undefined4 gamma_apply_via_device_n(int *in_esi, float p1, float p2)
 }
 
 /* gamma_table_build_r: C -> original gamma_table_build (registers eax,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int gamma_table_build_r(unsigned short * p0, float p1, float p2)
 {
     __asm {
@@ -45,8 +46,16 @@ __declspec(naked) int gamma_table_build_r(unsigned short * p0, float p1, float p
         ret
     }
 }
+#else
+int gamma_table_build_r(unsigned short * p0, float p1, float p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(unsigned short *, float, float))(void *)gamma_table_build)(p0, p1, p2);
+}
+#endif
 
 /* entry thunk at the original address of gamma_apply_via_device: register inputs (esi,s0,s1) -> natural C gamma_apply_via_device_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void gamma_apply_via_device(void)
 {
     __asm {
@@ -58,3 +67,10 @@ __declspec(naked) void gamma_apply_via_device(void)
         ret
     }
 }
+#else
+void gamma_apply_via_device(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)gamma_apply_via_device_n)();
+}
+#endif

@@ -39,6 +39,7 @@ void trail_particles_flush(undefined4 particle_arg)
 }
 
 /* trail_particle_add_r: C -> original trail_particle_add (registers edi,eax,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int trail_particle_add_r(int p0, int p1, float p2)
 {
     __asm {
@@ -52,3 +53,10 @@ __declspec(naked) int trail_particle_add_r(int p0, int p1, float p2)
         ret
     }
 }
+#else
+int trail_particle_add_r(int p0, int p1, float p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int, float))(void *)trail_particle_add)(p0, p1, p2);
+}
+#endif

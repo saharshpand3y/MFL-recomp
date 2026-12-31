@@ -71,6 +71,7 @@ void menu_team_choice_step_n(int player, int step, int skip_none_flag)
 }
 
 /* entry thunk at the original address of menu_team_choice_step: register inputs (eax,esi,s0) -> natural C menu_team_choice_step_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void menu_team_choice_step(void)
 {
     __asm {
@@ -84,3 +85,10 @@ __declspec(naked) void menu_team_choice_step(void)
         ret
     }
 }
+#else
+void menu_team_choice_step(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)menu_team_choice_step_n)();
+}
+#endif

@@ -57,6 +57,7 @@ undefined4 hudpanel_marker_ray_cast_n(undefined4 *out_matrix, int ray_start, und
 }
 
 /* entry thunk at the original address of hudpanel_marker_ray_cast: register inputs (eax,edx,ecx) -> natural C hudpanel_marker_ray_cast_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void hudpanel_marker_ray_cast(void)
 {
     __asm {
@@ -68,3 +69,10 @@ __declspec(naked) void hudpanel_marker_ray_cast(void)
         ret
     }
 }
+#else
+void hudpanel_marker_ray_cast(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)hudpanel_marker_ray_cast_n)();
+}
+#endif

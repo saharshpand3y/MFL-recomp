@@ -222,6 +222,7 @@ void hudpanel_marker_update_n(int *m)
 }
 
 /* hudpanel_particle_slot_spawn_r: C -> original hudpanel_particle_slot_spawn (registers edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hudpanel_particle_slot_spawn_r(float * p0)
 {
     __asm {
@@ -232,8 +233,16 @@ __declspec(naked) int hudpanel_particle_slot_spawn_r(float * p0)
         ret
     }
 }
+#else
+int hudpanel_particle_slot_spawn_r(float * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(float *))(void *)hudpanel_particle_slot_spawn)(p0);
+}
+#endif
 
 /* hudpanel_marker_ray_cast_r: C -> original hudpanel_marker_ray_cast (registers eax,edx,ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hudpanel_marker_ray_cast_r(int * p0, float * p1, int p2)
 {
     __asm {
@@ -244,8 +253,16 @@ __declspec(naked) int hudpanel_marker_ray_cast_r(int * p0, float * p1, int p2)
         ret
     }
 }
+#else
+int hudpanel_marker_ray_cast_r(int * p0, float * p1, int p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int *, float *, int))(void *)hudpanel_marker_ray_cast)(p0, p1, p2);
+}
+#endif
 
 /* hudpanel_slot_clear_r: C -> original hudpanel_slot_clear (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hudpanel_slot_clear_r(int * p0)
 {
     __asm {
@@ -254,8 +271,16 @@ __declspec(naked) int hudpanel_slot_clear_r(int * p0)
         ret
     }
 }
+#else
+int hudpanel_slot_clear_r(int * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int *))(void *)hudpanel_slot_clear)(p0);
+}
+#endif
 
 /* entry thunk at the original address of hudpanel_marker_update: register inputs (esi) -> natural C hudpanel_marker_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void hudpanel_marker_update(void)
 {
     __asm {
@@ -265,3 +290,10 @@ __declspec(naked) void hudpanel_marker_update(void)
         ret
     }
 }
+#else
+void hudpanel_marker_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)hudpanel_marker_update_n)();
+}
+#endif

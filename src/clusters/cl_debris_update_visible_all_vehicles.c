@@ -32,6 +32,7 @@ void debris_update_visible_all_vehicles(void)
 }
 
 /* debris_half_update_visible_both_r: C -> original debris_half_update_visible_both (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int debris_half_update_visible_both_r(int p0)
 {
     __asm {
@@ -40,3 +41,10 @@ __declspec(naked) int debris_half_update_visible_both_r(int p0)
         ret
     }
 }
+#else
+int debris_half_update_visible_both_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)debris_half_update_visible_both)(p0);
+}
+#endif

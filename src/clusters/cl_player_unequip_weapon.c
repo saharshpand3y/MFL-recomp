@@ -16,6 +16,7 @@ void player_unequip_weapon_n(WeaponSlot *weapon_slot)
 }
 
 /* entry thunk at the original address of player_unequip_weapon: register inputs (esi) -> natural C player_unequip_weapon_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void player_unequip_weapon(void)
 {
     __asm {
@@ -25,3 +26,10 @@ __declspec(naked) void player_unequip_weapon(void)
         ret
     }
 }
+#else
+void player_unequip_weapon(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)player_unequip_weapon_n)();
+}
+#endif

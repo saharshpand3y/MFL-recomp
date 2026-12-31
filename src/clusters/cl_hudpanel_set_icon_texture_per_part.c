@@ -126,6 +126,7 @@ void hudpanel_load_indicator_update(void)
 }
 
 /* entry thunk at the original address of hudpanel_set_icon_texture_per_part: register inputs (eax) -> natural C hudpanel_set_icon_texture_per_part_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void hudpanel_set_icon_texture_per_part(void)
 {
     __asm {
@@ -135,3 +136,10 @@ __declspec(naked) void hudpanel_set_icon_texture_per_part(void)
         ret
     }
 }
+#else
+void hudpanel_set_icon_texture_per_part(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)hudpanel_set_icon_texture_per_part_n)();
+}
+#endif

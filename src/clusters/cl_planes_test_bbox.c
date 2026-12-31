@@ -27,6 +27,7 @@ undefined4 planes_test_bbox_n(int in_ebx, int in_eax, undefined4 param_3)
 }
 
 /* entry thunk at the original address of planes_test_bbox: register inputs (ebx,eax,s0) -> natural C planes_test_bbox_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void planes_test_bbox(void)
 {
     __asm {
@@ -38,3 +39,10 @@ __declspec(naked) void planes_test_bbox(void)
         ret
     }
 }
+#else
+void planes_test_bbox(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)planes_test_bbox_n)();
+}
+#endif

@@ -96,6 +96,7 @@ void fx_course_specific_update_n(CourseFx *fx)
 }
 
 /* fx_reset_slot_r: C -> original fx_reset_slot (registers ecx,eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void fx_reset_slot_r(struct CourseFx * p0, float * p1)
 {
     __asm {
@@ -105,8 +106,16 @@ __declspec(naked) void fx_reset_slot_r(struct CourseFx * p0, float * p1)
         ret
     }
 }
+#else
+void fx_reset_slot_r(struct CourseFx * p0, float * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(struct CourseFx *, float *))(void *)fx_reset_slot)(p0, p1);
+}
+#endif
 
 /* fx_random_burst_r: C -> original fx_random_burst (registers esi,ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void fx_random_burst_r(struct CourseFx * p0, float * p1)
 {
     __asm {
@@ -118,8 +127,16 @@ __declspec(naked) void fx_random_burst_r(struct CourseFx * p0, float * p1)
         ret
     }
 }
+#else
+void fx_random_burst_r(struct CourseFx * p0, float * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(struct CourseFx *, float *))(void *)fx_random_burst)(p0, p1);
+}
+#endif
 
 /* entry thunk at the original address of fx_course_specific_update: register inputs (eax) -> natural C fx_course_specific_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void fx_course_specific_update(void)
 {
     __asm {
@@ -129,3 +146,10 @@ __declspec(naked) void fx_course_specific_update(void)
         ret
     }
 }
+#else
+void fx_course_specific_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)fx_course_specific_update_n)();
+}
+#endif

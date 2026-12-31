@@ -44,6 +44,7 @@ void weapons_unequip_all_b(void)
 }
 
 /* player_unequip_weapon_r: C -> original player_unequip_weapon (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int player_unequip_weapon_r(WeaponSlot * p0)
 {
     __asm {
@@ -54,8 +55,16 @@ __declspec(naked) int player_unequip_weapon_r(WeaponSlot * p0)
         ret
     }
 }
+#else
+int player_unequip_weapon_r(WeaponSlot * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(WeaponSlot *))(void *)player_unequip_weapon)(p0);
+}
+#endif
 
 /* weapon_fx_state_clear_r: C -> original weapon_fx_state_clear (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_fx_state_clear_r(WeaponSlot * p0)
 {
     __asm {
@@ -66,3 +75,10 @@ __declspec(naked) int weapon_fx_state_clear_r(WeaponSlot * p0)
         ret
     }
 }
+#else
+int weapon_fx_state_clear_r(WeaponSlot * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(WeaponSlot *))(void *)weapon_fx_state_clear)(p0);
+}
+#endif

@@ -75,6 +75,7 @@ void rwp_objects_cull_and_register_triggers_cb_408ad0(char *event_a, char *event
 }
 
 /* fx_find_object_by_owner_r: C -> original fx_find_object_by_owner (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) undefined * fx_find_object_by_owner_r(int p0)
 {
     __asm {
@@ -85,3 +86,10 @@ __declspec(naked) undefined * fx_find_object_by_owner_r(int p0)
         ret
     }
 }
+#else
+undefined * fx_find_object_by_owner_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((undefined * (*)(int))(void *)fx_find_object_by_owner)(p0);
+}
+#endif

@@ -11,6 +11,7 @@ unsigned int game_fn_4360b5_n(int in_eax)
 }
 
 /* entry thunk at the original address of game_fn_4360b5: register inputs (eax) -> natural C game_fn_4360b5_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void game_fn_4360b5(void)
 {
     __asm {
@@ -24,3 +25,10 @@ __declspec(naked) void game_fn_4360b5(void)
         ret
     }
 }
+#else
+void game_fn_4360b5(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)game_fn_4360b5_n)();
+}
+#endif

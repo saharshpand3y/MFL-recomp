@@ -138,6 +138,7 @@ undefined4 menu_items_animate_update(void)
 }
 
 /* menu_item_y_position_r: C -> original menu_item_y_position (registers eax,ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int menu_item_y_position_r(uint p0, int p1)
 {
     __asm {
@@ -147,3 +148,10 @@ __declspec(naked) int menu_item_y_position_r(uint p0, int p1)
         ret
     }
 }
+#else
+int menu_item_y_position_r(uint p0, int p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(uint, int))(void *)menu_item_y_position)(p0, p1);
+}
+#endif

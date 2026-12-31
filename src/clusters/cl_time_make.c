@@ -15,6 +15,7 @@ void time_make_n(int *time, int minutes, int seconds, float fraction)
 }
 
 /* entry thunk at the original address of time_make: register inputs (esi,eax,ecx,s0) -> natural C time_make_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void time_make(void)
 {
     __asm {
@@ -27,3 +28,10 @@ __declspec(naked) void time_make(void)
         ret
     }
 }
+#else
+void time_make(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)time_make_n)();
+}
+#endif

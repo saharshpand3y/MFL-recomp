@@ -137,6 +137,7 @@ void fx_snow_ptank_update(int system, RwCamera *camera, undefined1 *color_rgb, f
 }
 
 /* particles_emit_random_r: C -> original particles_emit_random (registers eax,esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int particles_emit_random_r(int p0, int p1)
 {
     __asm {
@@ -148,3 +149,10 @@ __declspec(naked) int particles_emit_random_r(int p0, int p1)
         ret
     }
 }
+#else
+int particles_emit_random_r(int p0, int p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int))(void *)particles_emit_random)(p0, p1);
+}
+#endif

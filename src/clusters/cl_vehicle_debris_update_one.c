@@ -121,6 +121,7 @@ void vehicle_debris_update_one_n(int debris)
 }
 
 /* debris_body_remove_if_in_world_r: C -> original debris_body_remove_if_in_world (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int debris_body_remove_if_in_world_r(int p0)
 {
     __asm {
@@ -129,8 +130,16 @@ __declspec(naked) int debris_body_remove_if_in_world_r(int p0)
         ret
     }
 }
+#else
+int debris_body_remove_if_in_world_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)debris_body_remove_if_in_world)(p0);
+}
+#endif
 
 /* entry thunk at the original address of vehicle_debris_update_one: register inputs (ebx) -> natural C vehicle_debris_update_one_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void vehicle_debris_update_one(void)
 {
     __asm {
@@ -140,3 +149,10 @@ __declspec(naked) void vehicle_debris_update_one(void)
         ret
     }
 }
+#else
+void vehicle_debris_update_one(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)vehicle_debris_update_one_n)();
+}
+#endif

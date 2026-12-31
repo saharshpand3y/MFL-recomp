@@ -35,6 +35,7 @@ int menu_item_list_find_index_current_n(int item_id, int occurrence)
 }
 
 /* entry thunk at the original address of menu_item_list_find_index_current: register inputs (ebx,edi) -> natural C menu_item_list_find_index_current_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void menu_item_list_find_index_current(void)
 {
     __asm {
@@ -45,3 +46,10 @@ __declspec(naked) void menu_item_list_find_index_current(void)
         ret
     }
 }
+#else
+void menu_item_list_find_index_current(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)menu_item_list_find_index_current_n)();
+}
+#endif

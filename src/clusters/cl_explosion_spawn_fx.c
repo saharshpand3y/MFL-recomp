@@ -169,6 +169,7 @@ float10 explosion_spawn_fx_n(FxSceneObject *effect)
 }
 
 /* entry thunk at the original address of explosion_spawn_fx: register inputs (eax) -> natural C explosion_spawn_fx_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void explosion_spawn_fx(void)
 {
     __asm {
@@ -178,3 +179,10 @@ __declspec(naked) void explosion_spawn_fx(void)
         ret
     }
 }
+#else
+void explosion_spawn_fx(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)explosion_spawn_fx_n)();
+}
+#endif

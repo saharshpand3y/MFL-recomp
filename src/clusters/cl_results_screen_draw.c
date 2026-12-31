@@ -799,6 +799,7 @@ line_advance:
 }
 
 /* ui_draw_framed_rect_r: C -> original ui_draw_framed_rect (registers eax,s0,s1,s2,s3) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void ui_draw_framed_rect_r(unsigned int p0, float p1, float p2, float p3, float p4)
 {
     __asm {
@@ -812,8 +813,16 @@ __declspec(naked) void ui_draw_framed_rect_r(unsigned int p0, float p1, float p2
         ret
     }
 }
+#else
+void ui_draw_framed_rect_r(unsigned int p0, float p1, float p2, float p3, float p4)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(unsigned int, float, float, float, float))(void *)ui_draw_framed_rect)(p0, p1, p2, p3, p4);
+}
+#endif
 
 /* ui_get_triple_r: C -> original ui_get_triple (registers eax,ecx,s0,s1,s2) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void ui_get_triple_r(int p0, int p1, float * p2, int * p3, int * p4)
 {
     __asm {
@@ -827,3 +836,10 @@ __declspec(naked) void ui_get_triple_r(int p0, int p1, float * p2, int * p3, int
         ret
     }
 }
+#else
+void ui_get_triple_r(int p0, int p1, float * p2, int * p3, int * p4)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int, int, float *, int *, int *))(void *)ui_get_triple)(p0, p1, p2, p3, p4);
+}
+#endif

@@ -116,6 +116,7 @@ int controller_dialog_close_cb_4a7c40_n(void *dialog, unsigned int msg, unsigned
 }
 
 /* controller_dialog_start_key_capture_r: C -> original controller_dialog_start_key_capture (registers eax,esi,edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void controller_dialog_start_key_capture_r(int p0, int p1, void * p2)
 {
     __asm {
@@ -130,8 +131,16 @@ __declspec(naked) void controller_dialog_start_key_capture_r(int p0, int p1, voi
         ret
     }
 }
+#else
+void controller_dialog_start_key_capture_r(int p0, int p1, void * p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int, int, void *))(void *)controller_dialog_start_key_capture)(p0, p1, p2);
+}
+#endif
 
 /* entry thunk at the original address of controller_dialog_close_cb_4a7c40: register inputs (s0,s1,s2,s3) -> natural C controller_dialog_close_cb_4a7c40_n; ret 16 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void controller_dialog_close_cb_4a7c40(void)
 {
     __asm {
@@ -144,3 +153,10 @@ __declspec(naked) void controller_dialog_close_cb_4a7c40(void)
         ret 16
     }
 }
+#else
+void controller_dialog_close_cb_4a7c40(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)controller_dialog_close_cb_4a7c40_n)();
+}
+#endif

@@ -35,6 +35,7 @@ int menu_item_list_find_index_a_n(int *list, int target_id, int nth_match)
 }
 
 /* entry thunk at the original address of menu_item_list_find_index_a: register inputs (edx,ebx,edi) -> natural C menu_item_list_find_index_a_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void menu_item_list_find_index_a(void)
 {
     __asm {
@@ -48,3 +49,10 @@ __declspec(naked) void menu_item_list_find_index_a(void)
         ret
     }
 }
+#else
+void menu_item_list_find_index_a(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)menu_item_list_find_index_a_n)();
+}
+#endif

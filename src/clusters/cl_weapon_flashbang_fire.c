@@ -27,6 +27,7 @@ void weapon_flashbang_fire(WeaponSlot *slot, int event)
 }
 
 /* weapon_flashbang_start_effect_r: C -> original weapon_flashbang_start_effect (registers edx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_flashbang_start_effect_r(int p0)
 {
     __asm {
@@ -35,3 +36,10 @@ __declspec(naked) int weapon_flashbang_start_effect_r(int p0)
         ret
     }
 }
+#else
+int weapon_flashbang_start_effect_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)weapon_flashbang_start_effect)(p0);
+}
+#endif

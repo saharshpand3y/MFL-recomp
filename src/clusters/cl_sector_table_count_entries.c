@@ -33,6 +33,7 @@ void sector_table_count_entries_n(int sector, char *table_cursor)
 }
 
 /* entry thunk at the original address of sector_table_count_entries: register inputs (edx,eax) -> natural C sector_table_count_entries_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void sector_table_count_entries(void)
 {
     __asm {
@@ -43,3 +44,10 @@ __declspec(naked) void sector_table_count_entries(void)
         ret
     }
 }
+#else
+void sector_table_count_entries(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)sector_table_count_entries_n)();
+}
+#endif

@@ -136,6 +136,7 @@ char *rwa_soft_voice_update_005d82b0(char *voice)
 }
 
 /* FUN_005d7e80_r: C -> original FUN_005d7e80 (registers ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void FUN_005d7e80_r(char * p0)
 {
     __asm {
@@ -144,8 +145,16 @@ __declspec(naked) void FUN_005d7e80_r(char * p0)
         ret
     }
 }
+#else
+void FUN_005d7e80_r(char * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(char *))(void *)FUN_005d7e80)(p0);
+}
+#endif
 
 /* entry thunk at the original address of rwa_soft_voice_update_step_005d80b0: register inputs (esi) -> natural C rwa_soft_voice_update_step_005d80b0_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_soft_voice_update_step_005d80b0(void)
 {
     __asm {
@@ -155,3 +164,10 @@ __declspec(naked) void rwa_soft_voice_update_step_005d80b0(void)
         ret
     }
 }
+#else
+void rwa_soft_voice_update_step_005d80b0(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_soft_voice_update_step_005d80b0_n)();
+}
+#endif

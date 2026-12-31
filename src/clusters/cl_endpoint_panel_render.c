@@ -36,6 +36,7 @@ void endpoint_panel_render(void)
 }
 
 /* endpoint_panel_entry_render_r: C -> original endpoint_panel_entry_render (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int endpoint_panel_entry_render_r(int p0)
 {
     __asm {
@@ -44,3 +45,10 @@ __declspec(naked) int endpoint_panel_entry_render_r(int p0)
         ret
     }
 }
+#else
+int endpoint_panel_entry_render_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)endpoint_panel_entry_render)(p0);
+}
+#endif

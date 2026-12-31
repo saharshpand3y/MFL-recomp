@@ -114,6 +114,7 @@ void fx_trail_batches_update(void)
 }
 
 /* vehicle_part_position_by_index_r: C -> original vehicle_part_position_by_index (registers eax,ecx,esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void vehicle_part_position_by_index_r(int p0, int p1, float * p2)
 {
     __asm {
@@ -126,3 +127,10 @@ __declspec(naked) void vehicle_part_position_by_index_r(int p0, int p1, float * 
         ret
     }
 }
+#else
+void vehicle_part_position_by_index_r(int p0, int p1, float * p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int, int, float *))(void *)vehicle_part_position_by_index)(p0, p1, p2);
+}
+#endif

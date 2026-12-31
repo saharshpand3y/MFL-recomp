@@ -83,6 +83,7 @@ undefined4 line_of_sight_between_n(int shooter, float *target_pos, float max_ran
 }
 
 /* entry thunk at the original address of line_of_sight_between: register inputs (eax,edi,s0,s1) -> natural C line_of_sight_between_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void line_of_sight_between(void)
 {
     __asm {
@@ -95,3 +96,10 @@ __declspec(naked) void line_of_sight_between(void)
         ret
     }
 }
+#else
+void line_of_sight_between(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)line_of_sight_between_n)();
+}
+#endif

@@ -55,6 +55,7 @@ void powerup_move_and_spin_n(PowerupBody *powerup)
 }
 
 /* powerup_direction_and_distance_r: C -> original powerup_direction_and_distance (registers eax,esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) float powerup_direction_and_distance_r(PowerupBody * p0, RwV3d * p1)
 {
     __asm {
@@ -66,8 +67,16 @@ __declspec(naked) float powerup_direction_and_distance_r(PowerupBody * p0, RwV3d
         ret
     }
 }
+#else
+float powerup_direction_and_distance_r(PowerupBody * p0, RwV3d * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((float (*)(PowerupBody *, RwV3d *))(void *)powerup_direction_and_distance)(p0, p1);
+}
+#endif
 
 /* entry thunk at the original address of powerup_move_and_spin: register inputs (edi) -> natural C powerup_move_and_spin_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void powerup_move_and_spin(void)
 {
     __asm {
@@ -77,3 +86,10 @@ __declspec(naked) void powerup_move_and_spin(void)
         ret
     }
 }
+#else
+void powerup_move_and_spin(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)powerup_move_and_spin_n)();
+}
+#endif

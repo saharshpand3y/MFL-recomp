@@ -106,6 +106,7 @@ void joypads_poll_frame(void)
 }
 
 /* controller_poll_player_r: C -> original controller_poll_player (registers ebx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int controller_poll_player_r(int p0)
 {
     __asm {
@@ -116,3 +117,10 @@ __declspec(naked) int controller_poll_player_r(int p0)
         ret
     }
 }
+#else
+int controller_poll_player_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)controller_poll_player)(p0);
+}
+#endif

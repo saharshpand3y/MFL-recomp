@@ -16,6 +16,7 @@ char *controller_cfg_path_n(int player)
 }
 
 /* entry thunk at the original address of controller_cfg_path: register inputs (eax) -> natural C controller_cfg_path_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void controller_cfg_path(void)
 {
     __asm {
@@ -25,3 +26,10 @@ __declspec(naked) void controller_cfg_path(void)
         ret
     }
 }
+#else
+void controller_cfg_path(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)controller_cfg_path_n)();
+}
+#endif

@@ -47,6 +47,7 @@ void course_mesh_triangle_normals_build_n(unsigned short *in_edx, RwV3d *in_ecx,
 }
 
 /* entry thunk at the original address of course_mesh_triangle_normals_build: register inputs (edx,ecx,ebx,s0) -> natural C course_mesh_triangle_normals_build_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_mesh_triangle_normals_build(void)
 {
     __asm {
@@ -59,3 +60,10 @@ __declspec(naked) void course_mesh_triangle_normals_build(void)
         ret
     }
 }
+#else
+void course_mesh_triangle_normals_build(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)course_mesh_triangle_normals_build_n)();
+}
+#endif

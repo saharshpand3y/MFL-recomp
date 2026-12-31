@@ -44,6 +44,7 @@ int course_ray_hit_surfaces_collect_n(int world, float *ray, float *out_distance
 }
 
 /* course_object_id_register_r: C -> original course_object_id_register (registers edx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int course_object_id_register_r(int p0)
 {
     __asm {
@@ -52,8 +53,16 @@ __declspec(naked) int course_object_id_register_r(int p0)
         ret
     }
 }
+#else
+int course_object_id_register_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)course_object_id_register)(p0);
+}
+#endif
 
 /* entry thunk at the original address of course_ray_hit_surfaces_collect: register inputs (edx,s0,s1,s2) -> natural C course_ray_hit_surfaces_collect_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_ray_hit_surfaces_collect(void)
 {
     __asm {
@@ -66,3 +75,10 @@ __declspec(naked) void course_ray_hit_surfaces_collect(void)
         ret
     }
 }
+#else
+void course_ray_hit_surfaces_collect(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)course_ray_hit_surfaces_collect_n)();
+}
+#endif

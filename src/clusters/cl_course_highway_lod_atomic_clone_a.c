@@ -28,6 +28,7 @@ void course_highway_lod_atomic_clone_a_n(RpAtomic **lods, char *object)
 }
 
 /* course_lod_atomic_set_geometries_r: C -> original course_lod_atomic_set_geometries (registers esi,edi,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_lod_atomic_set_geometries_r(RpAtomic * p0, RpAtomic * p1, RpAtomic * p2)
 {
     __asm {
@@ -43,8 +44,16 @@ __declspec(naked) void course_lod_atomic_set_geometries_r(RpAtomic * p0, RpAtomi
         ret
     }
 }
+#else
+void course_lod_atomic_set_geometries_r(RpAtomic * p0, RpAtomic * p1, RpAtomic * p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(RpAtomic *, RpAtomic *, RpAtomic *))(void *)course_lod_atomic_set_geometries)(p0, p1, p2);
+}
+#endif
 
 /* entry thunk at the original address of course_highway_lod_atomic_clone_a: register inputs (eax,ebx) -> natural C course_highway_lod_atomic_clone_a_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_highway_lod_atomic_clone_a(void)
 {
     __asm {
@@ -55,3 +64,10 @@ __declspec(naked) void course_highway_lod_atomic_clone_a(void)
         ret
     }
 }
+#else
+void course_highway_lod_atomic_clone_a(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)course_highway_lod_atomic_clone_a_n)();
+}
+#endif

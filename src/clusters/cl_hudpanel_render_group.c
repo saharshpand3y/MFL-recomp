@@ -16,6 +16,7 @@ void hudpanel_render_group_n(int *in_eax)
 }
 
 /* entry thunk at the original address of hudpanel_render_group: register inputs (eax) -> natural C hudpanel_render_group_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void hudpanel_render_group(void)
 {
     __asm {
@@ -25,3 +26,10 @@ __declspec(naked) void hudpanel_render_group(void)
         ret
     }
 }
+#else
+void hudpanel_render_group(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)hudpanel_render_group_n)();
+}
+#endif

@@ -35,6 +35,7 @@ int menu_find_texture_by_slot_n(int slot)
 }
 
 /* entry thunk at the original address of menu_find_texture_by_slot: register inputs (eax) -> natural C menu_find_texture_by_slot_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void menu_find_texture_by_slot(void)
 {
     __asm {
@@ -44,3 +45,10 @@ __declspec(naked) void menu_find_texture_by_slot(void)
         ret
     }
 }
+#else
+void menu_find_texture_by_slot(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)menu_find_texture_by_slot_n)();
+}
+#endif

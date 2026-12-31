@@ -77,6 +77,7 @@ void weapon_flashbang_update(void)
 }
 
 /* weapon_flashbang_state_step_r: C -> original weapon_flashbang_state_step (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) undefined weapon_flashbang_state_step_r(undefined4 p0)
 {
     __asm {
@@ -85,8 +86,16 @@ __declspec(naked) undefined weapon_flashbang_state_step_r(undefined4 p0)
         ret
     }
 }
+#else
+undefined weapon_flashbang_state_step_r(undefined4 p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((undefined (*)(undefined4))(void *)weapon_flashbang_state_step)(p0);
+}
+#endif
 
 /* entry thunk at the original address of weapon_flashbang_flare_particles: register inputs (esi) -> natural C weapon_flashbang_flare_particles_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void weapon_flashbang_flare_particles(void)
 {
     __asm {
@@ -96,3 +105,10 @@ __declspec(naked) void weapon_flashbang_flare_particles(void)
         ret
     }
 }
+#else
+void weapon_flashbang_flare_particles(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)weapon_flashbang_flare_particles_n)();
+}
+#endif

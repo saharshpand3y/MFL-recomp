@@ -48,6 +48,7 @@ void load_team_panels(void)
 }
 
 /* team_panel_load_parts_r: C -> original team_panel_load_parts (registers eax,ebx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int team_panel_load_parts_r(int p0, void * p1)
 {
     __asm {
@@ -59,3 +60,10 @@ __declspec(naked) int team_panel_load_parts_r(int p0, void * p1)
         ret
     }
 }
+#else
+int team_panel_load_parts_r(int p0, void * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, void *))(void *)team_panel_load_parts)(p0, p1);
+}
+#endif

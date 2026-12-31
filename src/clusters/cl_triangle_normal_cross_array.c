@@ -26,6 +26,7 @@ void triangle_normal_cross_array_n(float *in_eax, RwV3d *in_ecx, int param_3)
 }
 
 /* entry thunk at the original address of triangle_normal_cross_array: register inputs (eax,ecx,s0) -> natural C triangle_normal_cross_array_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void triangle_normal_cross_array(void)
 {
     __asm {
@@ -37,3 +38,10 @@ __declspec(naked) void triangle_normal_cross_array(void)
         ret
     }
 }
+#else
+void triangle_normal_cross_array(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)triangle_normal_cross_array_n)();
+}
+#endif

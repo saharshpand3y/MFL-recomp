@@ -39,6 +39,7 @@ void weapon_effects_clear_6a5dd0(void)
 }
 
 /* weapon_effect_slot_reset_6a5dd0_r: C -> original weapon_effect_slot_reset_6a5dd0 (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_effect_slot_reset_6a5dd0_r(undefined4 * p0)
 {
     __asm {
@@ -49,8 +50,16 @@ __declspec(naked) int weapon_effect_slot_reset_6a5dd0_r(undefined4 * p0)
         ret
     }
 }
+#else
+int weapon_effect_slot_reset_6a5dd0_r(undefined4 * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined4 *))(void *)weapon_effect_slot_reset_6a5dd0)(p0);
+}
+#endif
 
 /* weapon_fx_clump_remove_b_r: C -> original weapon_fx_clump_remove_b (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_fx_clump_remove_b_r(int p0)
 {
     __asm {
@@ -61,3 +70,10 @@ __declspec(naked) int weapon_fx_clump_remove_b_r(int p0)
         ret
     }
 }
+#else
+int weapon_fx_clump_remove_b_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)weapon_fx_clump_remove_b)(p0);
+}
+#endif

@@ -87,6 +87,7 @@ void hudpanel_load_assets_0041d0e0(void)
 }
 
 /* hudpanel_slot_reset_r: C -> original hudpanel_slot_reset (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void hudpanel_slot_reset_r(void * p0)
 {
     __asm {
@@ -95,8 +96,16 @@ __declspec(naked) void hudpanel_slot_reset_r(void * p0)
         ret
     }
 }
+#else
+void hudpanel_slot_reset_r(void * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void *))(void *)hudpanel_slot_reset)(p0);
+}
+#endif
 
 /* hudpanel_slot_attach_clump_r: C -> original hudpanel_slot_attach_clump (registers eax,ebx,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void hudpanel_slot_attach_clump_r(void * p0, void * p1, int p2)
 {
     __asm {
@@ -110,3 +119,10 @@ __declspec(naked) void hudpanel_slot_attach_clump_r(void * p0, void * p1, int p2
         ret
     }
 }
+#else
+void hudpanel_slot_attach_clump_r(void * p0, void * p1, int p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void *, void *, int))(void *)hudpanel_slot_attach_clump)(p0, p1, p2);
+}
+#endif

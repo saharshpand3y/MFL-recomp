@@ -57,6 +57,7 @@ void hud_message_slide_n(char *message, int slot_index)
 }
 
 /* entry thunk at the original address of hud_message_slide: register inputs (eax,s0) -> natural C hud_message_slide_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void hud_message_slide(void)
 {
     __asm {
@@ -67,3 +68,10 @@ __declspec(naked) void hud_message_slide(void)
         ret
     }
 }
+#else
+void hud_message_slide(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)hud_message_slide_n)();
+}
+#endif

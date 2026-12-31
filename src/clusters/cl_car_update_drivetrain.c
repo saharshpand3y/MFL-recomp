@@ -673,6 +673,7 @@ void car_update_drivetrain_n(Car *car,int car_slot,float dt,undefined4 unused_ar
 }
 
 /* entry thunk at the original address of car_update_drivetrain: register inputs (esi,s0,s1,s2,s3) -> natural C car_update_drivetrain_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void car_update_drivetrain(void)
 {
     __asm {
@@ -686,3 +687,10 @@ __declspec(naked) void car_update_drivetrain(void)
         ret
     }
 }
+#else
+void car_update_drivetrain(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)car_update_drivetrain_n)();
+}
+#endif

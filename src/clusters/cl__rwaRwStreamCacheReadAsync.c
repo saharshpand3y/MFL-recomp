@@ -59,6 +59,7 @@ void _rwaRwStreamCacheReadAsync_n(char *stream, RwUInt32 bytes, char *dest, RwaA
 }
 
 /* entry thunk at the original address of _rwaRwStreamCacheReadAsync: register inputs (edi,eax,s0,s1,s2) -> natural C _rwaRwStreamCacheReadAsync_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void _rwaRwStreamCacheReadAsync(void)
 {
     __asm {
@@ -72,3 +73,10 @@ __declspec(naked) void _rwaRwStreamCacheReadAsync(void)
         ret
     }
 }
+#else
+void _rwaRwStreamCacheReadAsync(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)_rwaRwStreamCacheReadAsync_n)();
+}
+#endif

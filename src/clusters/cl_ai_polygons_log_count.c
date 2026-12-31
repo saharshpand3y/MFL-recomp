@@ -12,6 +12,7 @@
 /*005e64a4*/ extern float k_f_0;
 static int triangle_normal_cross_array_r(float * reg_eax, RwV3d * reg_ecx, int param_3);
 extern void triangle_normal_cross_array(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int triangle_normal_cross_array_r(float * reg_eax, RwV3d * reg_ecx, int param_3)
 {
     __asm {
@@ -23,6 +24,13 @@ __declspec(naked) int triangle_normal_cross_array_r(float * reg_eax, RwV3d * reg
         ret
     }
 }
+#else
+int triangle_normal_cross_array_r(float * reg_eax, RwV3d * reg_ecx, int param_3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(float *, RwV3d *, int))(void *)triangle_normal_cross_array)(reg_eax, reg_ecx, param_3);
+}
+#endif
 
 #define AI_POLY_REC_FLOATS (0x13) /* floats per AI polygon record in the lap (stride 0x4c bytes) */
 /* ai_polygons_log_count */

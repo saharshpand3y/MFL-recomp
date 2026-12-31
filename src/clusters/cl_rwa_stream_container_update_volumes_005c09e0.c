@@ -36,6 +36,7 @@ void rwa_stream_container_update_volumes_005c09e0_n(RwaVolumeRequest *req, char 
 }
 
 /* entry thunk at the original address of rwa_stream_container_update_volumes_005c09e0: register inputs (edx,s0,s1) -> natural C rwa_stream_container_update_volumes_005c09e0_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_stream_container_update_volumes_005c09e0(void)
 {
     __asm {
@@ -47,3 +48,10 @@ __declspec(naked) void rwa_stream_container_update_volumes_005c09e0(void)
         ret
     }
 }
+#else
+void rwa_stream_container_update_volumes_005c09e0(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_stream_container_update_volumes_005c09e0_n)();
+}
+#endif

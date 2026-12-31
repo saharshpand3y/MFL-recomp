@@ -70,6 +70,7 @@ void course_city_cb1_sub_455fd0_n(undefined4 *position)
 }
 
 /* entry thunk at the original address of course_city_cb1_sub_455fd0: register inputs (edi) -> natural C course_city_cb1_sub_455fd0_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_city_cb1_sub_455fd0(void)
 {
     __asm {
@@ -79,3 +80,10 @@ __declspec(naked) void course_city_cb1_sub_455fd0(void)
         ret
     }
 }
+#else
+void course_city_cb1_sub_455fd0(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)course_city_cb1_sub_455fd0_n)();
+}
+#endif

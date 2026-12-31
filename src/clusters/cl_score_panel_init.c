@@ -41,6 +41,7 @@ void score_panel_init(void)
 }
 
 /* score_panel_entry_init_r: C -> original score_panel_entry_init (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int score_panel_entry_init_r(int p0)
 {
     __asm {
@@ -51,3 +52,10 @@ __declspec(naked) int score_panel_entry_init_r(int p0)
         ret
     }
 }
+#else
+int score_panel_entry_init_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)score_panel_entry_init)(p0);
+}
+#endif

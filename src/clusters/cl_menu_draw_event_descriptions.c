@@ -473,6 +473,7 @@ void menu_draw_event_descriptions(int skip_list)
 }
 
 /* menu_find_texture_by_slot_r: C -> original menu_find_texture_by_slot (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void * menu_find_texture_by_slot_r(int p0)
 {
     __asm {
@@ -481,3 +482,10 @@ __declspec(naked) void * menu_find_texture_by_slot_r(int p0)
         ret
     }
 }
+#else
+void * menu_find_texture_by_slot_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((void * (*)(int))(void *)menu_find_texture_by_slot)(p0);
+}
+#endif

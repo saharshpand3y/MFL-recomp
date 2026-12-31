@@ -469,6 +469,7 @@ release:
 }
 
 /* _RwaStreamSourceExecuteRequest_r: C -> original _RwaStreamSourceExecuteRequest (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void _RwaStreamSourceExecuteRequest_r(RwaStreamSource * p0)
 {
     __asm {
@@ -477,8 +478,16 @@ __declspec(naked) void _RwaStreamSourceExecuteRequest_r(RwaStreamSource * p0)
         ret
     }
 }
+#else
+void _RwaStreamSourceExecuteRequest_r(RwaStreamSource * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(RwaStreamSource *))(void *)_RwaStreamSourceExecuteRequest)(p0);
+}
+#endif
 
 /* entry thunk at the original address of rwa_stream_source_free_005c20a0: register inputs (esi) -> natural C rwa_stream_source_free_005c20a0_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_stream_source_free_005c20a0(void)
 {
     __asm {
@@ -488,3 +497,10 @@ __declspec(naked) void rwa_stream_source_free_005c20a0(void)
         ret
     }
 }
+#else
+void rwa_stream_source_free_005c20a0(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_stream_source_free_005c20a0_n)();
+}
+#endif

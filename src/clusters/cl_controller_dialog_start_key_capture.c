@@ -23,6 +23,7 @@ void controller_dialog_start_key_capture_n(int key, int control, void *hwnd)
 }
 
 /* entry thunk at the original address of controller_dialog_start_key_capture: register inputs (eax,esi,edi) -> natural C controller_dialog_start_key_capture_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void controller_dialog_start_key_capture(void)
 {
     __asm {
@@ -34,3 +35,10 @@ __declspec(naked) void controller_dialog_start_key_capture(void)
         ret
     }
 }
+#else
+void controller_dialog_start_key_capture(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)controller_dialog_start_key_capture_n)();
+}
+#endif

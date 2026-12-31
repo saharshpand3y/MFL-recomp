@@ -31,6 +31,7 @@ void score_panel_entry_scale_parts_low_n(int in_esi, RwV3d *in_edi)
 }
 
 /* entry thunk at the original address of score_panel_entry_scale_parts_low: register inputs (esi,edi) -> natural C score_panel_entry_scale_parts_low_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void score_panel_entry_scale_parts_low(void)
 {
     __asm {
@@ -41,3 +42,10 @@ __declspec(naked) void score_panel_entry_scale_parts_low(void)
         ret
     }
 }
+#else
+void score_panel_entry_scale_parts_low(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)score_panel_entry_scale_parts_low_n)();
+}
+#endif

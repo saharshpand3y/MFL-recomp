@@ -214,6 +214,7 @@ void vehicle_load(int vehicle, int model)
 }
 
 /* load_shuriken_r: C -> original load_shuriken (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) unsigned char * load_shuriken_r(int p0)
 {
     __asm {
@@ -224,8 +225,16 @@ __declspec(naked) unsigned char * load_shuriken_r(int p0)
         ret
     }
 }
+#else
+unsigned char * load_shuriken_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((unsigned char * (*)(int))(void *)load_shuriken)(p0);
+}
+#endif
 
 /* vehicle_strip_clump_to_body_parts_r: C -> original vehicle_strip_clump_to_body_parts (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void vehicle_strip_clump_to_body_parts_r(VehicleRecord * p0)
 {
     __asm {
@@ -234,3 +243,10 @@ __declspec(naked) void vehicle_strip_clump_to_body_parts_r(VehicleRecord * p0)
         ret
     }
 }
+#else
+void vehicle_strip_clump_to_body_parts_r(VehicleRecord * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(VehicleRecord *))(void *)vehicle_strip_clump_to_body_parts)(p0);
+}
+#endif

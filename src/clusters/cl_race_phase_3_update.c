@@ -71,6 +71,7 @@ void race_phase_3_update_n(int in_ebx)
 }
 
 /* entry thunk at the original address of race_phase_3_update: register inputs (ebx) -> natural C race_phase_3_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void race_phase_3_update(void)
 {
     __asm {
@@ -80,3 +81,10 @@ __declspec(naked) void race_phase_3_update(void)
         ret
     }
 }
+#else
+void race_phase_3_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)race_phase_3_update_n)();
+}
+#endif

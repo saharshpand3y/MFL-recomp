@@ -32,6 +32,7 @@ void effect_sprite_update_n(char *in_esi)
 }
 
 /* effect_sprite_reset_r: C -> original effect_sprite_reset (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int effect_sprite_reset_r(undefined4 * p0)
 {
     __asm {
@@ -40,8 +41,16 @@ __declspec(naked) int effect_sprite_reset_r(undefined4 * p0)
         ret
     }
 }
+#else
+int effect_sprite_reset_r(undefined4 * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined4 *))(void *)effect_sprite_reset)(p0);
+}
+#endif
 
 /* entry thunk at the original address of effect_sprite_update: register inputs (esi) -> natural C effect_sprite_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void effect_sprite_update(void)
 {
     __asm {
@@ -51,3 +60,10 @@ __declspec(naked) void effect_sprite_update(void)
         ret
     }
 }
+#else
+void effect_sprite_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)effect_sprite_update_n)();
+}
+#endif

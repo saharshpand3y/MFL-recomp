@@ -26,6 +26,7 @@ void fx_particle_style_pulse_n(int *particle, unsigned int *out)
 }
 
 /* entry thunk at the original address of fx_particle_style_pulse: register inputs (eax,edx) -> natural C fx_particle_style_pulse_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void fx_particle_style_pulse(void)
 {
     __asm {
@@ -40,3 +41,10 @@ __declspec(naked) void fx_particle_style_pulse(void)
         ret
     }
 }
+#else
+void fx_particle_style_pulse(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)fx_particle_style_pulse_n)();
+}
+#endif

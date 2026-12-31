@@ -57,6 +57,7 @@
 /*007ef7dc*/ extern int g_race_clock_a;
 static int car_update_r(Car * reg_eax, int step_params, float param_3, byte * param_4, void *param_5);
 extern void car_update(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int car_update_r(Car * reg_eax, int step_params, float param_3, byte * param_4, void *param_5)
 {
     __asm {
@@ -70,9 +71,17 @@ __declspec(naked) int car_update_r(Car * reg_eax, int step_params, float param_3
         ret
     }
 }
+#else
+int car_update_r(Car * reg_eax, int step_params, float param_3, byte * param_4, void *param_5)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(Car *, int, float, byte *, void *))(void *)car_update)(reg_eax, step_params, param_3, param_4, param_5);
+}
+#endif
 
 static int car_wheel_contact_update_r(void *reg_eax, int reg_edi, int stk0);
 extern void car_wheel_contact_update(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int car_wheel_contact_update_r(void *reg_eax, int reg_edi, int stk0)
 {
     __asm {
@@ -86,6 +95,13 @@ __declspec(naked) int car_wheel_contact_update_r(void *reg_eax, int reg_edi, int
         ret
     }
 }
+#else
+int car_wheel_contact_update_r(void *reg_eax, int reg_edi, int stk0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *, int, int))(void *)car_wheel_contact_update)(reg_eax, reg_edi, stk0);
+}
+#endif
 
 /* cars_step */
 

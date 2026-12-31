@@ -131,6 +131,7 @@ void hud_pickup_icons_update_render(void)
 }
 
 /* hud_icon_uv_rect_get_r: C -> original hud_icon_uv_rect_get (registers esi,ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hud_icon_uv_rect_get_r(int p0, float * p1)
 {
     __asm {
@@ -142,3 +143,10 @@ __declspec(naked) int hud_icon_uv_rect_get_r(int p0, float * p1)
         ret
     }
 }
+#else
+int hud_icon_uv_rect_get_r(int p0, float * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, float *))(void *)hud_icon_uv_rect_get)(p0, p1);
+}
+#endif

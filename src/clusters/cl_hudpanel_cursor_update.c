@@ -138,6 +138,7 @@ void hudpanel_cursor_update_n(HudCursor *cursor)
 }
 
 /* hudpanel_marker_place_in_front_of_camera_r: C -> original hudpanel_marker_place_in_front_of_camera (registers eax,edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void hudpanel_marker_place_in_front_of_camera_r(int p0, HudCursorTarget * p1)
 {
     __asm {
@@ -149,8 +150,16 @@ __declspec(naked) void hudpanel_marker_place_in_front_of_camera_r(int p0, HudCur
         ret
     }
 }
+#else
+void hudpanel_marker_place_in_front_of_camera_r(int p0, HudCursorTarget * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int, HudCursorTarget *))(void *)hudpanel_marker_place_in_front_of_camera)(p0, p1);
+}
+#endif
 
 /* entry thunk at the original address of hudpanel_cursor_update: register inputs (esi) -> natural C hudpanel_cursor_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void hudpanel_cursor_update(void)
 {
     __asm {
@@ -160,3 +169,10 @@ __declspec(naked) void hudpanel_cursor_update(void)
         ret
     }
 }
+#else
+void hudpanel_cursor_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)hudpanel_cursor_update_n)();
+}
+#endif

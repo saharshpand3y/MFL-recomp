@@ -210,6 +210,7 @@ int window_create_cb_4a9830_n(int hwnd, unsigned int msg, unsigned int wparam, i
 }
 
 /* players_equip_default_weapons_r: C -> original players_equip_default_weapons (registers edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void players_equip_default_weapons_r(int p0)
 {
     __asm {
@@ -220,8 +221,16 @@ __declspec(naked) void players_equip_default_weapons_r(int p0)
         ret
     }
 }
+#else
+void players_equip_default_weapons_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int))(void *)players_equip_default_weapons)(p0);
+}
+#endif
 
 /* entry thunk at the original address of window_create_cb_4a9830: register inputs (s0,s1,s2,s3) -> natural C window_create_cb_4a9830_n; ret 16 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void window_create_cb_4a9830(void)
 {
     __asm {
@@ -234,3 +243,10 @@ __declspec(naked) void window_create_cb_4a9830(void)
         ret 16
     }
 }
+#else
+void window_create_cb_4a9830(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)window_create_cb_4a9830_n)();
+}
+#endif

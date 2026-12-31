@@ -21,6 +21,7 @@ void players_equip_default_weapons_n(int weapon)
 }
 
 /* entry thunk at the original address of players_equip_default_weapons: register inputs (edi) -> natural C players_equip_default_weapons_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void players_equip_default_weapons(void)
 {
     __asm {
@@ -30,3 +31,10 @@ __declspec(naked) void players_equip_default_weapons(void)
         ret
     }
 }
+#else
+void players_equip_default_weapons(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)players_equip_default_weapons_n)();
+}
+#endif

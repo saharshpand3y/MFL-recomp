@@ -35,6 +35,7 @@ void debris_update_all_vehicles_twice(void)
 }
 
 /* debris_update_twice_r: C -> original debris_update_twice (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int debris_update_twice_r(int p0)
 {
     __asm {
@@ -43,3 +44,10 @@ __declspec(naked) int debris_update_twice_r(int p0)
         ret
     }
 }
+#else
+int debris_update_twice_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)debris_update_twice)(p0);
+}
+#endif

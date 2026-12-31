@@ -28,6 +28,7 @@ undefined * fx_find_object_by_owner_n(int in_esi)
 }
 
 /* entry thunk at the original address of fx_find_object_by_owner: register inputs (esi) -> natural C fx_find_object_by_owner_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void fx_find_object_by_owner(void)
 {
     __asm {
@@ -37,3 +38,10 @@ __declspec(naked) void fx_find_object_by_owner(void)
         ret
     }
 }
+#else
+void fx_find_object_by_owner(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)fx_find_object_by_owner_n)();
+}
+#endif

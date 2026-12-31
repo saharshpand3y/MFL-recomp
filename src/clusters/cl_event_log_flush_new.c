@@ -86,6 +86,7 @@ void event_log_flush_new(void)
 }
 
 /* event_log_dispatch_r: C -> original event_log_dispatch (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int event_log_dispatch_r(int p0)
 {
     __asm {
@@ -94,3 +95,10 @@ __declspec(naked) int event_log_dispatch_r(int p0)
         ret
     }
 }
+#else
+int event_log_dispatch_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)event_log_dispatch)(p0);
+}
+#endif

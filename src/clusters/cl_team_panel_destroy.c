@@ -35,6 +35,7 @@ void team_panel_destroy(void)
 }
 
 /* team_panel_entry_destroy_r: C -> original team_panel_entry_destroy (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int team_panel_entry_destroy_r(int p0)
 {
     __asm {
@@ -43,3 +44,10 @@ __declspec(naked) int team_panel_entry_destroy_r(int p0)
         ret
     }
 }
+#else
+int team_panel_entry_destroy_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)team_panel_entry_destroy)(p0);
+}
+#endif

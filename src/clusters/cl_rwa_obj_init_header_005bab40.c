@@ -147,6 +147,7 @@ char *rwa_obj_create_005bb0a0(char *def, void **parent, RwUInt32 flags, void *pa
 }
 
 /* entry thunk at the original address of rwa_obj_init_header_005bab40: register inputs (s0,edx,eax,ecx) -> natural C rwa_obj_init_header_005bab40_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_obj_init_header_005bab40(void)
 {
     __asm {
@@ -161,3 +162,10 @@ __declspec(naked) void rwa_obj_init_header_005bab40(void)
         ret
     }
 }
+#else
+void rwa_obj_init_header_005bab40(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_obj_init_header_005bab40_n)();
+}
+#endif

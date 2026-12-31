@@ -17,6 +17,7 @@ void particle_random_scale_n(float *scale, float a, float b)
 }
 
 /* entry thunk at the original address of particle_random_scale: register inputs (eax,s0,s1) -> natural C particle_random_scale_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void particle_random_scale(void)
 {
     __asm {
@@ -34,3 +35,10 @@ __declspec(naked) void particle_random_scale(void)
         ret
     }
 }
+#else
+void particle_random_scale(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)particle_random_scale_n)();
+}
+#endif

@@ -65,6 +65,7 @@ void vehicle_wheels_spin_update_n(VehicleRecord *vehicle, unsigned int ticks)
 }
 
 /* entry thunk at the original address of vehicle_wheels_spin_update: register inputs (edi,s0) -> natural C vehicle_wheels_spin_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void vehicle_wheels_spin_update(void)
 {
     __asm {
@@ -75,3 +76,10 @@ __declspec(naked) void vehicle_wheels_spin_update(void)
         ret
     }
 }
+#else
+void vehicle_wheels_spin_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)vehicle_wheels_spin_update_n)();
+}
+#endif

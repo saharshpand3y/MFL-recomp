@@ -21,6 +21,7 @@ void team_panel_load_origin_n(TeamPanelEntry *panel)
 }
 
 /* entry thunk at the original address of team_panel_load_origin: register inputs (ecx) -> natural C team_panel_load_origin_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void team_panel_load_origin(void)
 {
     __asm {
@@ -30,3 +31,10 @@ __declspec(naked) void team_panel_load_origin(void)
         ret
     }
 }
+#else
+void team_panel_load_origin(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)team_panel_load_origin_n)();
+}
+#endif

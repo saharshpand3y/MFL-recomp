@@ -43,6 +43,7 @@ void video_present_frame(int unused, int alpha)
 }
 
 /* video_draw_textured_quad_b_r: C -> original video_draw_textured_quad_b (registers ecx,eax,ebx,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void video_draw_textured_quad_b_r(const float * p0, const unsigned char * p1, void * p2, const float * p3, void * p4)
 {
     __asm {
@@ -58,3 +59,10 @@ __declspec(naked) void video_draw_textured_quad_b_r(const float * p0, const unsi
         ret
     }
 }
+#else
+void video_draw_textured_quad_b_r(const float * p0, const unsigned char * p1, void * p2, const float * p3, void * p4)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(const float *, const unsigned char *, void *, const float *, void *))(void *)video_draw_textured_quad_b)(p0, p1, p2, p3, p4);
+}
+#endif

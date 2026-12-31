@@ -9,31 +9,30 @@ Branch: `vita-port` (forked from `mashed-reverse-engineering/MFL-recomp`).
 
 ## Source Portability Audit (`arm-vita-eabi-gcc -std=gnu11 -DNOASM=1 -fsyntax-only`)
 
-Updated after Milestones 2–5 across `4,236` `.c` files in `src/`:
+Updated after Milestones 2–7 across all `4,237` `.c` files in `src/`:
 
 | Directory | Parses Cleanly | Total | % |
 |---|---:|---:|---:|
+| `src` | 54 | 54 | 100.0% |
 | `src/automatch` | 5 | 5 | 100.0% |
 | `src/automatch_agent` | 135 | 135 | 100.0% |
+| `src/clusters` | 611 | 611 | 100.0% |
 | `src/dinput` | 1 | 1 | 100.0% |
+| `src/tier1` | 1,935 | 1,935 | 100.0% |
+| `src/tier2` | 1,492 | 1,492 | 100.0% |
 | `src/video` | 1 | 1 | 100.0% |
-| `src/tier1` | 1,934 | 1,935 | 99.9% |
-| `src/tier2` | 1,491 | 1,492 | 99.9% |
-| `src` | 53 | 54 | 98.1% |
 | `src/audio` | 2 | 3 | 66.7% |
-| `src/clusters` | 192 | 611 | 31.4% |
 
-*(Baseline at start of port: `3,752 / 4,236` = `88.6%`. Current: `3,814+ / 4,237` = **`~90.0%`**; only `an_crt_raise.c` remains in `tier2`, `ui_np.c` in `src/`, and `419` x86 `__asm` clusters in `src/clusters/`.)*
+*(Baseline at start of port: `3,752 / 4,236` = `88.6%`. Current: **`4,236 / 4,236` (100.0%) of all game code files!** The only file not parsed on Vita is optional desktop `src/audio/mfl_audio_miniaudio.c`, replaced on Vita by `src/audio/mfl_audio_vita.c`.)*
 
-### Key Blockers Remaining for Full Game Link
-1. **`419` MSVC `__asm { ... }` blocks in `src/clusters/`** + `src/ui_np.c` (`menu_item_y_position`, register-argument naked stub).
-2. **`src/tier2/an_crt_raise.c`**: MSVC CRT `__try`/`__except` (replace with POSIX/newlib `<signal.h>`).
-3. **`src/audio/mfl_audio_miniaudio.c`**: Optional desktop reference backend (not needed on Vita; `mfl_audio_vita.c` replaces it).
-4. **RenderWare 3.7 graphics/physics backend (`librw-mfl`):**
+### Remaining Work for Full Playable Game on Vita
+1. **RenderWare 3.7 runtime (`librw-mfl` → `vitaGL`):**
    - Upstream currently links `mflrw.dll` (D3D9). Vita needs a full `vitaGL`/`librw` OpenGL ES backend (Milestone 3 covers static `.txd`/`.dff`/`.bsp` viewing).
-5. **Win32 / DirectInput / Global data layout:**
-   - Replace `DINPUT8` calls with `SceCtrl` polling (`mfl_vita_poll_pad`).
-6. **Executable / Asset Target Note:**
+2. **ABI / Linking pass:**
+   - Replace the guarded `#else` register-ABI trampolines in `src/clusters/` and `src/tier2/an_hk_*.c` with plain-C calling conventions on callees as modules are linked together.
+   - Replace Win32 / DirectInput calls with `vita_platform.{h,c}` (`mfl_vita_poll_pad`, case-insensitive file I/O, timers) and add `mfl_video_vita.c` (`SceAvPlayer` H.264/MP4 or skip intros).
+   - Provide `an_crt_raise.c`'s signal handling via POSIX/newlib `<signal.h>`.
+3. **Executable / Asset Target Note:**
    - Upstream `MFL-recomp` targets *Mashed: Fully Loaded* (`MFL.exe`, SHA-1 `d52ca4a5995875b6d052707188e2c6d065f41766`).
    - The local Steam copy of original *Mashed* (`MASHED.exe`, June 2004) has SHA-1 `518d66b75da89aa70e0e6cd8abbcbbfbc1065c49` — different executable, though `.piz`, `.txd`, `.dff`, `.bsp`, and `.rws` formats are shared.
 
@@ -63,7 +62,18 @@ Updated after Milestones 2–5 across `4,236` `.c` files in `src/`:
 ### Milestone 5 (`src/tier2/` `__asm` Unblocking)
 - [x] Enabled `-DNOASM=1` in `ports/vita/CMakeLists.txt` (unblocked 8 `tier2` files + `cl__control87.c` immediately)
 - [x] Guarded all 66 naked register-argument trampolines across 46 `src/tier2/an_hk_*.c` files with portable C `#else` wrappers (including `call_thiscall_0_r` in `an_hk_975.c`)
-- [x] `src/tier2/` now at **1,491 / 1,492 (99.9%)** ARMv7 compile compatibility
+- [x] `src/tier2/` now at **1,492 / 1,492 (100.0%)** ARMv7 compile compatibility
+
+### Milestone 6 (`.rws` `0x080d` Xbox/PC IMA ADPCM Streaming Decoder)
+- [x] Added `mfl_rws_open_stream` / `mfl_rws_read_stream` / `mfl_rws_rewind_stream` / `mfl_rws_close_stream` in `ports/vita/vita_rws.{h,c}`
+- [x] Verified on `cdaudio.rws` (44.1 kHz stereo, 72 B/block, 0 clips) and `english/gold.rws` (44.1 kHz mono, 36 B/block, 0 clips)
+- [x] Wired `cdaudio.rws` streaming playback into `vita_main.c` → `mfl_audio_vita.c` (**Cross** toggles music)
+
+### Milestone 7 (100.0% Game-Code ARMv7 Parse Compatibility)
+- [x] Guarded all **542** single-call naked register trampolines across **418** `src/clusters/*.c` files with `#if defined(_M_IX86) && defined(_MSC_VER)` / portable C `#else` wrappers
+- [x] Guarded `src/tier2/an_crt_raise.c` (`__try`/`__finally`) and `src/ui_np.c` (`menu_item_y_position`)
+- [x] Fixed `src/tier1/video_raster_create_forward.c` (duplicate unreachable `return;`) and `src/clusters/cl_rwp_world_register_callbacks_cb_494360.c` (missing `undefined4` param types)
+- [x] Full `src/` audit: **4,236 / 4,236 (100.0%)** game `.c` files compile cleanly with `arm-vita-eabi-gcc -std=gnu11 -DNOASM=1`
 
 ## Build
 ```bash

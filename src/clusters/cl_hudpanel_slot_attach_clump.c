@@ -34,6 +34,7 @@ void hudpanel_slot_attach_clump_n(int clump, int slot, undefined4 extra)
 }
 
 /* entry thunk at the original address of hudpanel_slot_attach_clump: register inputs (eax,ebx,s0) -> natural C hudpanel_slot_attach_clump_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void hudpanel_slot_attach_clump(void)
 {
     __asm {
@@ -45,3 +46,10 @@ __declspec(naked) void hudpanel_slot_attach_clump(void)
         ret
     }
 }
+#else
+void hudpanel_slot_attach_clump(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)hudpanel_slot_attach_clump_n)();
+}
+#endif

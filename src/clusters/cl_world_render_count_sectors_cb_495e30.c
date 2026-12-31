@@ -21,6 +21,7 @@ int world_render_count_sectors_cb_495e30(int param_1)
 }
 
 /* world_sector_list_add_r: C -> original world_sector_list_add (registers ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int world_sector_list_add_r(undefined4 p0)
 {
     __asm {
@@ -29,3 +30,10 @@ __declspec(naked) int world_sector_list_add_r(undefined4 p0)
         ret
     }
 }
+#else
+int world_sector_list_add_r(undefined4 p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined4))(void *)world_sector_list_add)(p0);
+}
+#endif

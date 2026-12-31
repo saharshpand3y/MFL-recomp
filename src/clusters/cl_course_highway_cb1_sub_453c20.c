@@ -12,6 +12,7 @@ void course_highway_cb1_sub_453c20(undefined4 param_1)
 }
 
 /* SUB_00453aa0_r: C -> original SUB_00453aa0 (registers edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void SUB_00453aa0_r(undefined4 p0)
 {
     __asm {
@@ -22,3 +23,10 @@ __declspec(naked) void SUB_00453aa0_r(undefined4 p0)
         ret
     }
 }
+#else
+void SUB_00453aa0_r(undefined4 p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(undefined4))(void *)SUB_00453aa0)(p0);
+}
+#endif

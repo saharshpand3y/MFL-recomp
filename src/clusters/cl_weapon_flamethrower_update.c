@@ -34,6 +34,7 @@
 /*007ef7f4*/ extern float g_tick_seconds;
 static int weapon_flame_particle_update_r(void *flame_state);
 extern void weapon_flame_particle_update(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_flame_particle_update_r(void *flame_state)
 {
     __asm {
@@ -42,9 +43,17 @@ __declspec(naked) int weapon_flame_particle_update_r(void *flame_state)
         ret
     }
 }
+#else
+int weapon_flame_particle_update_r(void *flame_state)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)weapon_flame_particle_update)(flame_state);
+}
+#endif
 
 static int weapon_flame_slot_update_r(int flame_state, int reg_ecx, float * param_3);
 extern void weapon_flame_slot_update(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_flame_slot_update_r(int flame_state, int reg_ecx, float * unused_3)
 {
     __asm {
@@ -56,9 +65,17 @@ __declspec(naked) int weapon_flame_slot_update_r(int flame_state, int reg_ecx, f
         ret
     }
 }
+#else
+int weapon_flame_slot_update_r(int flame_state, int reg_ecx, float * unused_3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int, float *))(void *)weapon_flame_slot_update)(flame_state, reg_ecx, unused_3);
+}
+#endif
 
 static int weapon_flamethrower_register_trigger_sphere_r(void *flame_state, void *stk0);
 extern void weapon_flamethrower_register_trigger_sphere(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_flamethrower_register_trigger_sphere_r(void *flame_state, void *stk0)
 {
     __asm {
@@ -69,6 +86,13 @@ __declspec(naked) int weapon_flamethrower_register_trigger_sphere_r(void *flame_
         ret
     }
 }
+#else
+int weapon_flamethrower_register_trigger_sphere_r(void *flame_state, void *stk0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *, void *))(void *)weapon_flamethrower_register_trigger_sphere)(flame_state, stk0);
+}
+#endif
 
 /* weapon_flamethrower_update */
 

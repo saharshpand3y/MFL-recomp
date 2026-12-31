@@ -512,6 +512,7 @@ LAB_0047cad1:
 }
 
 /* triangle_normal_r: C -> original triangle_normal (registers eax,edx,ecx,esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int triangle_normal_r(float * p0, float * p1, float * p2, float * p3)
 {
     __asm {
@@ -525,8 +526,16 @@ __declspec(naked) int triangle_normal_r(float * p0, float * p1, float * p2, floa
         ret
     }
 }
+#else
+int triangle_normal_r(float * p0, float * p1, float * p2, float * p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(float *, float *, float *, float *))(void *)triangle_normal)(p0, p1, p2, p3);
+}
+#endif
 
 /* entry thunk at the original address of car_apply_forces: register inputs (edi,s0,s1) -> natural C car_apply_forces_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void car_apply_forces(void)
 {
     __asm {
@@ -538,3 +547,10 @@ __declspec(naked) void car_apply_forces(void)
         ret
     }
 }
+#else
+void car_apply_forces(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)car_apply_forces_n)();
+}
+#endif

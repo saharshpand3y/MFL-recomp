@@ -53,6 +53,7 @@ void hudpanel_marker_update_cb_41bcb0(float *sphere, int other)
 }
 
 /* hudpanel_marker_ray_cast_r: C -> original hudpanel_marker_ray_cast (registers eax,edx,ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hudpanel_marker_ray_cast_r(int * p0, float * p1, int p2)
 {
     __asm {
@@ -63,3 +64,10 @@ __declspec(naked) int hudpanel_marker_ray_cast_r(int * p0, float * p1, int p2)
         ret
     }
 }
+#else
+int hudpanel_marker_ray_cast_r(int * p0, float * p1, int p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int *, float *, int))(void *)hudpanel_marker_ray_cast)(p0, p1, p2);
+}
+#endif

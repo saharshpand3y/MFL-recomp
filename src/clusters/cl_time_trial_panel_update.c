@@ -59,6 +59,7 @@ void __cdecl time_trial_panel_update(int slot_matrix_table,char *unused_arg)
 }
 
 /* time_trial_panel_step_part_b_r: C -> original time_trial_panel_step_part_b (registers edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int time_trial_panel_step_part_b_r(int p0)
 {
     __asm {
@@ -69,3 +70,10 @@ __declspec(naked) int time_trial_panel_step_part_b_r(int p0)
         ret
     }
 }
+#else
+int time_trial_panel_step_part_b_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)time_trial_panel_step_part_b)(p0);
+}
+#endif

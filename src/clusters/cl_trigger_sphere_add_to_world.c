@@ -97,6 +97,7 @@ int trigger_sphere_register_in_grid(TriggerSphere *sphere)
 }
 
 /* entry thunk at the original address of trigger_sphere_add_to_world: register inputs (eax,ecx) -> natural C trigger_sphere_add_to_world_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void trigger_sphere_add_to_world(void)
 {
     __asm {
@@ -109,3 +110,10 @@ __declspec(naked) void trigger_sphere_add_to_world(void)
         ret
     }
 }
+#else
+void trigger_sphere_add_to_world(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)trigger_sphere_add_to_world_n)();
+}
+#endif

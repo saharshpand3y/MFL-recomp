@@ -82,6 +82,7 @@ void __cdecl debris_slot_release_by_clump(int clump)
 }
 
 /* debris_body_remove_if_in_world_r: C -> original debris_body_remove_if_in_world (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int debris_body_remove_if_in_world_r(int p0)
 {
     __asm {
@@ -90,3 +91,10 @@ __declspec(naked) int debris_body_remove_if_in_world_r(int p0)
         ret
     }
 }
+#else
+int debris_body_remove_if_in_world_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)debris_body_remove_if_in_world)(p0);
+}
+#endif

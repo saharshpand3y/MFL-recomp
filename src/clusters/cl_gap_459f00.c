@@ -33,6 +33,7 @@ void gap_459f00_n(int in_eax)
 }
 
 /* entry thunk at the original address of gap_459f00: register inputs (eax) -> natural C gap_459f00_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void gap_459f00(void)
 {
     __asm {
@@ -42,3 +43,10 @@ __declspec(naked) void gap_459f00(void)
         ret
     }
 }
+#else
+void gap_459f00(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)gap_459f00_n)();
+}
+#endif

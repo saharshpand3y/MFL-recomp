@@ -15,6 +15,7 @@ void world_sectors_process_n(RpWorld *in_eax)
 }
 
 /* entry thunk at the original address of world_sectors_process: register inputs (eax) -> natural C world_sectors_process_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void world_sectors_process(void)
 {
     __asm {
@@ -24,3 +25,10 @@ __declspec(naked) void world_sectors_process(void)
         ret
     }
 }
+#else
+void world_sectors_process(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)world_sectors_process_n)();
+}
+#endif

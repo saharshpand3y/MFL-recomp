@@ -314,6 +314,7 @@ LAB_00423aad:
 }
 
 /* vehicle_ground_probe_update_r: C -> original vehicle_ground_probe_update (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_ground_probe_update_r(void * p0)
 {
     __asm {
@@ -324,8 +325,16 @@ __declspec(naked) int vehicle_ground_probe_update_r(void * p0)
         ret
     }
 }
+#else
+int vehicle_ground_probe_update_r(void * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)vehicle_ground_probe_update)(p0);
+}
+#endif
 
 /* vehicle_marker_icon_select_r: C -> original vehicle_marker_icon_select (registers edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_marker_icon_select_r(void * p0)
 {
     __asm {
@@ -336,8 +345,16 @@ __declspec(naked) int vehicle_marker_icon_select_r(void * p0)
         ret
     }
 }
+#else
+int vehicle_marker_icon_select_r(void * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)vehicle_marker_icon_select)(p0);
+}
+#endif
 
 /* vehicle_marker_morph_update_r: C -> original vehicle_marker_morph_update (registers eax,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_marker_morph_update_r(void * p0, float p1)
 {
     __asm {
@@ -348,8 +365,16 @@ __declspec(naked) int vehicle_marker_morph_update_r(void * p0, float p1)
         ret
     }
 }
+#else
+int vehicle_marker_morph_update_r(void * p0, float p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *, float))(void *)vehicle_marker_morph_update)(p0, p1);
+}
+#endif
 
 /* vehicle_marker_steering_wheel_update_r: C -> original vehicle_marker_steering_wheel_update (registers edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_marker_steering_wheel_update_r(void * p0)
 {
     __asm {
@@ -360,8 +385,16 @@ __declspec(naked) int vehicle_marker_steering_wheel_update_r(void * p0)
         ret
     }
 }
+#else
+int vehicle_marker_steering_wheel_update_r(void * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)vehicle_marker_steering_wheel_update)(p0);
+}
+#endif
 
 /* vehicle_register_trigger_sphere_r: C -> original vehicle_register_trigger_sphere (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_register_trigger_sphere_r(void * p0)
 {
     __asm {
@@ -370,8 +403,16 @@ __declspec(naked) int vehicle_register_trigger_sphere_r(void * p0)
         ret
     }
 }
+#else
+int vehicle_register_trigger_sphere_r(void * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)vehicle_register_trigger_sphere)(p0);
+}
+#endif
 
 /* vehicle_set_scale_for_course_r: C -> original vehicle_set_scale_for_course (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_set_scale_for_course_r(void * p0)
 {
     __asm {
@@ -382,8 +423,16 @@ __declspec(naked) int vehicle_set_scale_for_course_r(void * p0)
         ret
     }
 }
+#else
+int vehicle_set_scale_for_course_r(void * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)vehicle_set_scale_for_course)(p0);
+}
+#endif
 
 /* vehicle_wheels_spin_update_r: C -> original vehicle_wheels_spin_update (registers edi,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_wheels_spin_update_r(void * p0, int p1)
 {
     __asm {
@@ -396,3 +445,10 @@ __declspec(naked) int vehicle_wheels_spin_update_r(void * p0, int p1)
         ret
     }
 }
+#else
+int vehicle_wheels_spin_update_r(void * p0, int p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *, int))(void *)vehicle_wheels_spin_update)(p0, p1);
+}
+#endif

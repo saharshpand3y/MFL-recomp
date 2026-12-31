@@ -84,6 +84,7 @@ void gap_5bbe60(void *file, RwUInt32 done, RwUInt32 result, RwUInt32 op, void *d
 }
 
 /* _rwaRwStreamCacheReadAsync_r: C -> original _rwaRwStreamCacheReadAsync (registers edi,eax,s0,s1,s2) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void _rwaRwStreamCacheReadAsync_r(char * p0, RwUInt32 p1, char * p2, RwaAsyncCallback p3, void * p4)
 {
     __asm {
@@ -99,8 +100,16 @@ __declspec(naked) void _rwaRwStreamCacheReadAsync_r(char * p0, RwUInt32 p1, char
         ret
     }
 }
+#else
+void _rwaRwStreamCacheReadAsync_r(char * p0, RwUInt32 p1, char * p2, RwaAsyncCallback p3, void * p4)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(char *, RwUInt32, char *, RwaAsyncCallback, void *))(void *)_rwaRwStreamCacheReadAsync)(p0, p1, p2, p3, p4);
+}
+#endif
 
 /* entry thunk at the original address of rwa_stream_read_step_005bbda0: register inputs (eax,ecx,ebx) -> natural C rwa_stream_read_step_005bbda0_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_stream_read_step_005bbda0(void)
 {
     __asm {
@@ -112,3 +121,10 @@ __declspec(naked) void rwa_stream_read_step_005bbda0(void)
         ret
     }
 }
+#else
+void rwa_stream_read_step_005bbda0(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_stream_read_step_005bbda0_n)();
+}
+#endif

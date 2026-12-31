@@ -21,6 +21,7 @@ void debris_half_update_visible_both_n(int in_eax)
 }
 
 /* entry thunk at the original address of debris_half_update_visible_both: register inputs (eax) -> natural C debris_half_update_visible_both_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void debris_half_update_visible_both(void)
 {
     __asm {
@@ -30,3 +31,10 @@ __declspec(naked) void debris_half_update_visible_both(void)
         ret
     }
 }
+#else
+void debris_half_update_visible_both(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)debris_half_update_visible_both_n)();
+}
+#endif

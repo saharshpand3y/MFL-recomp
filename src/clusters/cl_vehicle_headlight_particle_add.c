@@ -73,6 +73,7 @@ void vehicle_headlight_particle_add_n(VehicleLightView *vehicle)
 }
 
 /* entry thunk at the original address of vehicle_headlight_particle_add: register inputs (edi) -> natural C vehicle_headlight_particle_add_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void vehicle_headlight_particle_add(void)
 {
     __asm {
@@ -82,3 +83,10 @@ __declspec(naked) void vehicle_headlight_particle_add(void)
         ret
     }
 }
+#else
+void vehicle_headlight_particle_add(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)vehicle_headlight_particle_add_n)();
+}
+#endif

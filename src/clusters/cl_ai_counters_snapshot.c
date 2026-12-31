@@ -36,6 +36,7 @@ void ai_counters_snapshot_n(ScorePanel *panel)
 }
 
 /* entry thunk at the original address of ai_counters_snapshot: register inputs (edi) -> natural C ai_counters_snapshot_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void ai_counters_snapshot(void)
 {
     __asm {
@@ -45,3 +46,10 @@ __declspec(naked) void ai_counters_snapshot(void)
         ret
     }
 }
+#else
+void ai_counters_snapshot(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)ai_counters_snapshot_n)();
+}
+#endif

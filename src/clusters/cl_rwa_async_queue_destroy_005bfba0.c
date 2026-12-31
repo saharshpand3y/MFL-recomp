@@ -122,6 +122,7 @@ RwBool rwa_async_file_cancel_005bf8f0(void *file)
 }
 
 /* rwa_async_queue_init_005bf5e0_r: C -> original rwa_async_queue_init_005bf5e0 (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) RwBool rwa_async_queue_init_005bf5e0_r(RwaAsyncQueue * queue)
 {
     __asm {
@@ -132,8 +133,16 @@ __declspec(naked) RwBool rwa_async_queue_init_005bf5e0_r(RwaAsyncQueue * queue)
         ret
     }
 }
+#else
+RwBool rwa_async_queue_init_005bf5e0_r(RwaAsyncQueue * queue)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((RwBool (*)(RwaAsyncQueue *))(void *)rwa_async_queue_init_005bf5e0)(queue);
+}
+#endif
 
 /* rwa_async_queue_remove_005bf6b0_r: C -> original rwa_async_queue_remove_005bf6b0 (registers esi,edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) RwBool rwa_async_queue_remove_005bf6b0_r(RwaAsyncQueue * queue, void * request)
 {
     __asm {
@@ -147,8 +156,16 @@ __declspec(naked) RwBool rwa_async_queue_remove_005bf6b0_r(RwaAsyncQueue * queue
         ret
     }
 }
+#else
+RwBool rwa_async_queue_remove_005bf6b0_r(RwaAsyncQueue * queue, void * request)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((RwBool (*)(RwaAsyncQueue *, void *))(void *)rwa_async_queue_remove_005bf6b0)(queue, request);
+}
+#endif
 
 /* entry thunk at the original address of rwa_async_queue_destroy_005bfba0: register inputs (esi) -> natural C rwa_async_queue_destroy_005bfba0_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_async_queue_destroy_005bfba0(void)
 {
     __asm {
@@ -158,3 +175,10 @@ __declspec(naked) void rwa_async_queue_destroy_005bfba0(void)
         ret
     }
 }
+#else
+void rwa_async_queue_destroy_005bfba0(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_async_queue_destroy_005bfba0_n)();
+}
+#endif

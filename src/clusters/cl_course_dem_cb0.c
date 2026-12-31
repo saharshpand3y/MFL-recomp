@@ -13,6 +13,7 @@ void course_dem_cb0(unsigned char *world)
 }
 
 /* SUB_00452ee0_r: C -> original SUB_00452ee0 (registers edx,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void SUB_00452ee0_r(unsigned int p0, unsigned char * p1)
 {
     __asm {
@@ -23,3 +24,10 @@ __declspec(naked) void SUB_00452ee0_r(unsigned int p0, unsigned char * p1)
         ret
     }
 }
+#else
+void SUB_00452ee0_r(unsigned int p0, unsigned char * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(unsigned int, unsigned char *))(void *)SUB_00452ee0)(p0, p1);
+}
+#endif

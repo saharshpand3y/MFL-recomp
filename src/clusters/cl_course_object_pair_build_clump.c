@@ -47,6 +47,7 @@ void course_object_pair_build_clump_n(char *car_data, int set_index, int clump_i
 }
 
 /* course_object_atomic_register_r: C -> original course_object_atomic_register (registers ecx,eax,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int course_object_atomic_register_r(int p0, char * p1, int p2, int p3)
 {
     __asm {
@@ -59,8 +60,16 @@ __declspec(naked) int course_object_atomic_register_r(int p0, char * p1, int p2,
         ret
     }
 }
+#else
+int course_object_atomic_register_r(int p0, char * p1, int p2, int p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, char *, int, int))(void *)course_object_atomic_register)(p0, p1, p2, p3);
+}
+#endif
 
 /* entry thunk at the original address of course_object_pair_build_clump: register inputs (esi,ebx,s0,s1) -> natural C course_object_pair_build_clump_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_object_pair_build_clump(void)
 {
     __asm {
@@ -73,3 +82,10 @@ __declspec(naked) void course_object_pair_build_clump(void)
         ret
     }
 }
+#else
+void course_object_pair_build_clump(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)course_object_pair_build_clump_n)();
+}
+#endif

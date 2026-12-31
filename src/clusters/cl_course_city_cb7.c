@@ -21,6 +21,7 @@ void course_city_cb6(int course)
 }
 
 /* SUB_00455b80_r: C -> course_city_helper_455b80 (registers ebx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void SUB_00455b80_r(int p0)
 {
     __asm {
@@ -31,8 +32,16 @@ __declspec(naked) void SUB_00455b80_r(int p0)
         ret
     }
 }
+#else
+void SUB_00455b80_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int))(void *)course_city_helper_455b80)(p0);
+}
+#endif
 
 /* SUB_00455dd0_r: C -> original SUB_00455dd0 (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void SUB_00455dd0_r(int p0)
 {
     __asm {
@@ -43,3 +52,10 @@ __declspec(naked) void SUB_00455dd0_r(int p0)
         ret
     }
 }
+#else
+void SUB_00455dd0_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int))(void *)SUB_00455dd0)(p0);
+}
+#endif

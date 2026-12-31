@@ -35,6 +35,7 @@ float powerup_direction_and_distance_n(PowerupObject *powerup, RwV3d *out)
 }
 
 /* entry thunk at the original address of powerup_direction_and_distance: register inputs (eax,esi) -> natural C powerup_direction_and_distance_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void powerup_direction_and_distance(void)
 {
     __asm {
@@ -45,3 +46,10 @@ __declspec(naked) void powerup_direction_and_distance(void)
         ret
     }
 }
+#else
+void powerup_direction_and_distance(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)powerup_direction_and_distance_n)();
+}
+#endif

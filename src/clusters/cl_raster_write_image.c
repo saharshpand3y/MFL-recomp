@@ -28,6 +28,7 @@ void raster_write_image_n(int in_eax, RwChar *param_2)
 }
 
 /* entry thunk at the original address of raster_write_image: register inputs (eax,s0) -> natural C raster_write_image_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void raster_write_image(void)
 {
     __asm {
@@ -38,3 +39,10 @@ __declspec(naked) void raster_write_image(void)
         ret
     }
 }
+#else
+void raster_write_image(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)raster_write_image_n)();
+}
+#endif

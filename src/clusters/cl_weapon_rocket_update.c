@@ -195,6 +195,7 @@ void weapon_rocket_update(void)
 }
 
 /* rocket_fly_straight_r: C -> original rocket_fly_straight (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int rocket_fly_straight_r(void * p0)
 {
     __asm {
@@ -205,4 +206,11 @@ __declspec(naked) int rocket_fly_straight_r(void * p0)
         ret
     }
 }
+#else
+int rocket_fly_straight_r(void * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)rocket_fly_straight)(p0);
+}
+#endif
 

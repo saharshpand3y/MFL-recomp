@@ -457,6 +457,7 @@ int course_create_from_description(CourseWorld *world, CourseFiles *files, Cours
 }
 
 /* world_sectors_process_r: C -> original world_sectors_process (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void world_sectors_process_r(void * p0)
 {
     __asm {
@@ -465,3 +466,10 @@ __declspec(naked) void world_sectors_process_r(void * p0)
         ret
     }
 }
+#else
+void world_sectors_process_r(void * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void *))(void *)world_sectors_process)(p0);
+}
+#endif

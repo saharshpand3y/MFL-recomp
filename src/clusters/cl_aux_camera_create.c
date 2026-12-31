@@ -54,6 +54,7 @@ void aux_camera_setup(RwInt32 width, RwInt32 height)
 }
 
 /* entry thunk at the original address of aux_camera_create: register inputs (edi,esi) -> natural C aux_camera_create_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void aux_camera_create(void)
 {
     __asm {
@@ -64,3 +65,10 @@ __declspec(naked) void aux_camera_create(void)
         ret
     }
 }
+#else
+void aux_camera_create(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)aux_camera_create_n)();
+}
+#endif

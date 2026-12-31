@@ -51,6 +51,7 @@ void course_highway_lod_objects_setup_n(int object_set, char *source_atomics)
 }
 
 /* entry thunk at the original address of course_highway_lod_objects_setup: register inputs (ebx,s0) -> natural C course_highway_lod_objects_setup_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_highway_lod_objects_setup(void)
 {
     __asm {
@@ -61,3 +62,10 @@ __declspec(naked) void course_highway_lod_objects_setup(void)
         ret
     }
 }
+#else
+void course_highway_lod_objects_setup(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)course_highway_lod_objects_setup_n)();
+}
+#endif

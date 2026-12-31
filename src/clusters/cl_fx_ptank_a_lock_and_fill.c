@@ -153,6 +153,7 @@ void fx_ptank_a_lock_and_fill(FxWorld *world)
 }
 
 /* fx_particle_style_pulse_r: C -> original fx_particle_style_pulse (registers eax,edx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void fx_particle_style_pulse_r(void * p0, float * p1)
 {
     __asm {
@@ -162,3 +163,10 @@ __declspec(naked) void fx_particle_style_pulse_r(void * p0, float * p1)
         ret
     }
 }
+#else
+void fx_particle_style_pulse_r(void * p0, float * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void *, float *))(void *)fx_particle_style_pulse)(p0, p1);
+}
+#endif

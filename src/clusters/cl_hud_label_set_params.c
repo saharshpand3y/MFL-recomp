@@ -76,6 +76,7 @@ void hud_label_add_from_dat_string(int string_id, const float *pos, const int *a
 }
 
 /* entry thunk at the original address of hud_label_set_params: register inputs (ecx,eax,s0,s1,s2,s3,s4) -> natural C hud_label_set_params_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void hud_label_set_params(void)
 {
     __asm {
@@ -93,3 +94,10 @@ __declspec(naked) void hud_label_set_params(void)
         ret
     }
 }
+#else
+void hud_label_set_params(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)hud_label_set_params_n)();
+}
+#endif

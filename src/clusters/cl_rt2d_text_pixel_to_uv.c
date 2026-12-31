@@ -16,6 +16,7 @@ void rt2d_text_pixel_to_uv_n(float *uv, float x, float y)
 }
 
 /* entry thunk at the original address of rt2d_text_pixel_to_uv: register inputs (eax,s0,s1) -> natural C rt2d_text_pixel_to_uv_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rt2d_text_pixel_to_uv(void)
 {
     __asm {
@@ -33,3 +34,10 @@ __declspec(naked) void rt2d_text_pixel_to_uv(void)
         ret
     }
 }
+#else
+void rt2d_text_pixel_to_uv(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rt2d_text_pixel_to_uv_n)();
+}
+#endif

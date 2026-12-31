@@ -110,6 +110,7 @@ void ui_rt2d_init(void)
 }
 
 /* rt2d_font_load_r: C -> original rt2d_font_load (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) undefined4 rt2d_font_load_r(int p0)
 {
     __asm {
@@ -118,3 +119,10 @@ __declspec(naked) undefined4 rt2d_font_load_r(int p0)
         ret
     }
 }
+#else
+undefined4 rt2d_font_load_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((undefined4 (*)(int))(void *)rt2d_font_load)(p0);
+}
+#endif

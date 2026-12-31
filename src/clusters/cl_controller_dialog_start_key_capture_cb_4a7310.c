@@ -103,6 +103,7 @@ void controller_dialog_start_key_capture_cb_4a7310_n(void *dialog, unsigned int 
 }
 
 /* entry thunk at the original address of controller_dialog_start_key_capture_cb_4a7310: register inputs (s0,s1,s2,s3) -> natural C controller_dialog_start_key_capture_cb_4a7310_n; ret 16 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void controller_dialog_start_key_capture_cb_4a7310(void)
 {
     __asm {
@@ -115,3 +116,10 @@ __declspec(naked) void controller_dialog_start_key_capture_cb_4a7310(void)
         ret 16
     }
 }
+#else
+void controller_dialog_start_key_capture_cb_4a7310(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)controller_dialog_start_key_capture_cb_4a7310_n)();
+}
+#endif

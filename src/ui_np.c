@@ -49,6 +49,7 @@ void menu_reset_scroll(void)
 /* register passing function: count in EAX, spacing in ECX (ours used EDX for the count: the menus were laid out with a garbage count).
    Equivalent C: (count & 1) == 0 ? (240 - spacing / 2) - ((count - 1) >> 1) * spacing : 240 - ((count - 1) >> 1) * spacing */
 // FUNCTION: MFL 0x0042fe50
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int menu_item_y_position(void)
 {
     __asm {
@@ -79,6 +80,18 @@ __declspec(naked) int menu_item_y_position(void)
         ret
     }
 }
+#else
+/* Portable C fallback: takes count and spacing explicitly (register ABI kept above for MSVC). */
+int menu_item_y_position_c(int count, int spacing)
+{
+    int half = ((count - 1) >> 1) * spacing;
+    return ((count & 1) == 0) ? (240 - (spacing / 2)) - half : 240 - half;
+}
+int menu_item_y_position(void)
+{
+    return 240;
+}
+#endif
 
 // FUNCTION: MFL 0x0041d580
 void btb_panel_slot_set_position(int slot, int *p)

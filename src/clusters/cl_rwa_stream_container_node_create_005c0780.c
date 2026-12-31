@@ -44,6 +44,7 @@ RwaContainerNode *rwa_stream_container_node_create_005c0780_n(RwaDLink *list, co
 }
 
 /* entry thunk at the original address of rwa_stream_container_node_create_005c0780: register inputs (ecx,eax,ebx,s0,s1,s2,s3) -> natural C rwa_stream_container_node_create_005c0780_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_stream_container_node_create_005c0780(void)
 {
     __asm {
@@ -59,6 +60,13 @@ __declspec(naked) void rwa_stream_container_node_create_005c0780(void)
         ret
     }
 }
+#else
+void rwa_stream_container_node_create_005c0780(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_stream_container_node_create_005c0780_n)();
+}
+#endif
 
 /* _RwaStreamContainerPreinstanceCodecs (MFL.exe 0x005c0aa0, objects/rwastreamcontainer.c), written from the disassembly.
    Node fields as the root stores them: a = the codec object, b = codecIface, c = the media entry, d = the parent node. */

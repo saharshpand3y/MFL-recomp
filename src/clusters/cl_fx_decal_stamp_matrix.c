@@ -41,6 +41,7 @@ void fx_decal_stamp_matrix(RwMatrix *source, float scale, int count)
 }
 
 /* fx_matrix_slot_store_r: C -> original fx_matrix_slot_store (registers eax,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void fx_matrix_slot_store_r(int p0, RwMatrix * p1, float p2)
 {
     __asm {
@@ -52,3 +53,10 @@ __declspec(naked) void fx_matrix_slot_store_r(int p0, RwMatrix * p1, float p2)
         ret
     }
 }
+#else
+void fx_matrix_slot_store_r(int p0, RwMatrix * p1, float p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int, RwMatrix *, float))(void *)fx_matrix_slot_store)(p0, p1, p2);
+}
+#endif

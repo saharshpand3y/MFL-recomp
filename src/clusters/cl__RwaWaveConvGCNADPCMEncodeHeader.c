@@ -90,6 +90,7 @@ RwInt32 _RwaWaveConvGCNADPCMEncodeHeader_n(RwaGCNWaveFormat *wave, RwUInt32 size
 }
 
 /* entry thunk at the original address of _RwaWaveConvGCNADPCMEncodeHeader: register inputs (eax,ecx,s0,s1) -> natural C _RwaWaveConvGCNADPCMEncodeHeader_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void _RwaWaveConvGCNADPCMEncodeHeader(void)
 {
     __asm {
@@ -102,3 +103,10 @@ __declspec(naked) void _RwaWaveConvGCNADPCMEncodeHeader(void)
         ret
     }
 }
+#else
+void _RwaWaveConvGCNADPCMEncodeHeader(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)_RwaWaveConvGCNADPCMEncodeHeader_n)();
+}
+#endif

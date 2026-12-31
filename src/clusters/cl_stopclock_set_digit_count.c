@@ -26,6 +26,7 @@ void stopclock_set_digit_count_n(StopclockPanel *panel)
 }
 
 /* entry thunk at the original address of stopclock_set_digit_count: register inputs (esi) -> natural C stopclock_set_digit_count_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void stopclock_set_digit_count(void)
 {
     __asm {
@@ -35,3 +36,10 @@ __declspec(naked) void stopclock_set_digit_count(void)
         ret
     }
 }
+#else
+void stopclock_set_digit_count(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)stopclock_set_digit_count_n)();
+}
+#endif

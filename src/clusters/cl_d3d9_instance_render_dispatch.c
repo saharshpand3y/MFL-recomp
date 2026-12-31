@@ -134,6 +134,7 @@ set_texture:
 }
 
 /* d3d9_instance_render_callback_a_r: C -> original d3d9_instance_render_callback_a (registers eax,esi,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int d3d9_instance_render_callback_a_r(void * p0, void * p1, void * p2, unsigned int p3)
 {
     __asm {
@@ -148,8 +149,16 @@ __declspec(naked) int d3d9_instance_render_callback_a_r(void * p0, void * p1, vo
         ret
     }
 }
+#else
+int d3d9_instance_render_callback_a_r(void * p0, void * p1, void * p2, unsigned int p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *, void *, void *, unsigned int))(void *)d3d9_instance_render_callback_a)(p0, p1, p2, p3);
+}
+#endif
 
 /* d3d9_instance_render_callback_b_r: C -> original d3d9_instance_render_callback_b (registers eax,esi,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int d3d9_instance_render_callback_b_r(void * p0, void * p1, void * p2, unsigned int p3)
 {
     __asm {
@@ -164,8 +173,16 @@ __declspec(naked) int d3d9_instance_render_callback_b_r(void * p0, void * p1, vo
         ret
     }
 }
+#else
+int d3d9_instance_render_callback_b_r(void * p0, void * p1, void * p2, unsigned int p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *, void *, void *, unsigned int))(void *)d3d9_instance_render_callback_b)(p0, p1, p2, p3);
+}
+#endif
 
 /* entry thunk at the original address of d3d9_instance_render_dispatch: register inputs (eax,s0,s1) -> natural C d3d9_instance_render_dispatch_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void d3d9_instance_render_dispatch(void)
 {
     __asm {
@@ -177,3 +194,10 @@ __declspec(naked) void d3d9_instance_render_dispatch(void)
         ret
     }
 }
+#else
+void d3d9_instance_render_dispatch(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)d3d9_instance_render_dispatch_n)();
+}
+#endif

@@ -48,6 +48,7 @@ void __cdecl fx_emitter_spawn_a(float *pos,undefined4 param_2,undefined4 param_3
 }
 
 /* fx_emitter_init_r: C -> original fx_emitter_init (registers edi,s0,s1,s2,s3,s4,s5) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int fx_emitter_init_r(int p0, float * p1, undefined4 p2, undefined4 p3, float p4, int p5, undefined4 p6)
 {
     __asm {
@@ -65,3 +66,10 @@ __declspec(naked) int fx_emitter_init_r(int p0, float * p1, undefined4 p2, undef
         ret
     }
 }
+#else
+int fx_emitter_init_r(int p0, float * p1, undefined4 p2, undefined4 p3, float p4, int p5, undefined4 p6)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, float *, undefined4, undefined4, float, int, undefined4))(void *)fx_emitter_init)(p0, p1, p2, p3, p4, p5, p6);
+}
+#endif

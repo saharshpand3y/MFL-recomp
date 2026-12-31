@@ -39,6 +39,7 @@
 /*007ef7f4*/ extern float g_tick_seconds;
 static int weapon_oil_register_trigger_sphere_r(void *slick_age_ptr);
 extern void weapon_oil_register_trigger_sphere(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_oil_register_trigger_sphere_r(void *slick_age_ptr)
 {
     __asm {
@@ -47,6 +48,13 @@ __declspec(naked) int weapon_oil_register_trigger_sphere_r(void *slick_age_ptr)
         ret
     }
 }
+#else
+int weapon_oil_register_trigger_sphere_r(void *slick_age_ptr)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)weapon_oil_register_trigger_sphere)(slick_age_ptr);
+}
+#endif
 
 /* weapon_oil_slicks_update_render */
 

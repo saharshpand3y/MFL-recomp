@@ -47,6 +47,7 @@ void fx_random_burst_n(int in_esi, undefined4 in_ecx)
 }
 
 /* fx_spawn_r: C -> original fx_spawn (registers eax,edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int fx_spawn_r(RwMatrix * p0, float * p1)
 {
     __asm {
@@ -58,8 +59,16 @@ __declspec(naked) int fx_spawn_r(RwMatrix * p0, float * p1)
         ret
     }
 }
+#else
+int fx_spawn_r(RwMatrix * p0, float * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(RwMatrix *, float *))(void *)fx_spawn)(p0, p1);
+}
+#endif
 
 /* line_of_sight_between_r: C -> original line_of_sight_between (registers eax,edi,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) undefined4 line_of_sight_between_r(int p0, float * p1, float p2, float p3)
 {
     __asm {
@@ -74,8 +83,16 @@ __declspec(naked) undefined4 line_of_sight_between_r(int p0, float * p1, float p
         ret
     }
 }
+#else
+undefined4 line_of_sight_between_r(int p0, float * p1, float p2, float p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((undefined4 (*)(int, float *, float, float))(void *)line_of_sight_between)(p0, p1, p2, p3);
+}
+#endif
 
 /* entry thunk at the original address of fx_random_burst: register inputs (esi,ecx) -> natural C fx_random_burst_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void fx_random_burst(void)
 {
     __asm {
@@ -86,3 +103,10 @@ __declspec(naked) void fx_random_burst(void)
         ret
     }
 }
+#else
+void fx_random_burst(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)fx_random_burst_n)();
+}
+#endif

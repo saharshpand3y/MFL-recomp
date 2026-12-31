@@ -34,6 +34,7 @@ RwBool rwa_async_queue_remove_005bf6b0_n(RwaAsyncQueue *q, void *req)
 }
 
 /* entry thunk at the original address of rwa_async_queue_remove_005bf6b0: register inputs (esi,edi) -> natural C rwa_async_queue_remove_005bf6b0_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_async_queue_remove_005bf6b0(void)
 {
     __asm {
@@ -44,3 +45,10 @@ __declspec(naked) void rwa_async_queue_remove_005bf6b0(void)
         ret
     }
 }
+#else
+void rwa_async_queue_remove_005bf6b0(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_async_queue_remove_005bf6b0_n)();
+}
+#endif

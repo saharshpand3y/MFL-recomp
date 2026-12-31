@@ -29,6 +29,7 @@ int rt2d_font_load_n(void *in_eax)
 }
 
 /* entry thunk at the original address of rt2d_font_load: register inputs (eax) -> natural C rt2d_font_load_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rt2d_font_load(void)
 {
     __asm {
@@ -38,3 +39,10 @@ __declspec(naked) void rt2d_font_load(void)
         ret
     }
 }
+#else
+void rt2d_font_load(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rt2d_font_load_n)();
+}
+#endif

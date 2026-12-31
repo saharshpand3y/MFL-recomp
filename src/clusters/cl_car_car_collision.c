@@ -331,6 +331,7 @@ int car_car_collision_n(Car *a, Car *b, int unused, int flag_4)
 }
 
 /* entry thunk at the original address of car_car_collision: register inputs (ecx,eax,s0,s1) -> natural C car_car_collision_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void car_car_collision(void)
 {
     __asm {
@@ -343,3 +344,10 @@ __declspec(naked) void car_car_collision(void)
         ret
     }
 }
+#else
+void car_car_collision(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)car_car_collision_n)();
+}
+#endif

@@ -29,6 +29,7 @@ void car_damage_update_all(void)
 }
 
 /* car_damage_update_r: C -> original car_damage_update (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int car_damage_update_r(float * p0)
 {
     __asm {
@@ -39,3 +40,10 @@ __declspec(naked) int car_damage_update_r(float * p0)
         ret
     }
 }
+#else
+int car_damage_update_r(float * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(float *))(void *)car_damage_update)(p0);
+}
+#endif

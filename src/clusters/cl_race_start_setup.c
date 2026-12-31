@@ -442,6 +442,7 @@ void race_start_setup(int param_1)
 }
 
 /* race_phase_3_update_r: C -> original race_phase_3_update (registers ebx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int race_phase_3_update_r(int p0)
 {
     __asm {
@@ -452,8 +453,16 @@ __declspec(naked) int race_phase_3_update_r(int p0)
         ret
     }
 }
+#else
+int race_phase_3_update_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)race_phase_3_update)(p0);
+}
+#endif
 
 /* race_phase_5_update_r: C -> original race_phase_5_update (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int race_phase_5_update_r(int p0)
 {
     __asm {
@@ -462,8 +471,16 @@ __declspec(naked) int race_phase_5_update_r(int p0)
         ret
     }
 }
+#else
+int race_phase_5_update_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)race_phase_5_update)(p0);
+}
+#endif
 
 /* race_update_common_r: C -> original race_update_common (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int race_update_common_r(int p0)
 {
     __asm {
@@ -474,3 +491,10 @@ __declspec(naked) int race_update_common_r(int p0)
         ret
     }
 }
+#else
+int race_update_common_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)race_update_common)(p0);
+}
+#endif

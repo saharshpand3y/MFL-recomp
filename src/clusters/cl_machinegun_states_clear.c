@@ -34,6 +34,7 @@ void machinegun_states_clear(void)
 }
 
 /* machinegun_state_clear_r: C -> original machinegun_state_clear (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int machinegun_state_clear_r(undefined4 * p0)
 {
     __asm {
@@ -44,3 +45,10 @@ __declspec(naked) int machinegun_state_clear_r(undefined4 * p0)
         ret
     }
 }
+#else
+int machinegun_state_clear_r(undefined4 * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined4 *))(void *)machinegun_state_clear)(p0);
+}
+#endif

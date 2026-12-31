@@ -148,6 +148,7 @@ void weapon_mortar_shell_update_n(undefined4 *shell)
 }
 
 /* weapon_mortar_shell_impact_check_r: C -> original weapon_mortar_shell_impact_check (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) undefined4 weapon_mortar_shell_impact_check_r(int p0)
 {
     __asm {
@@ -156,8 +157,16 @@ __declspec(naked) undefined4 weapon_mortar_shell_impact_check_r(int p0)
         ret
     }
 }
+#else
+undefined4 weapon_mortar_shell_impact_check_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((undefined4 (*)(int))(void *)weapon_mortar_shell_impact_check)(p0);
+}
+#endif
 
 /* weapon_mortar_trail_particles_add_r: C -> original weapon_mortar_trail_particles_add (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_mortar_trail_particles_add_r(int p0)
 {
     __asm {
@@ -168,8 +177,16 @@ __declspec(naked) int weapon_mortar_trail_particles_add_r(int p0)
         ret
     }
 }
+#else
+int weapon_mortar_trail_particles_add_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)weapon_mortar_trail_particles_add)(p0);
+}
+#endif
 
 /* weapon_pickup_explode_effect_r: C -> original weapon_pickup_explode_effect (registers edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_pickup_explode_effect_r(int p0)
 {
     __asm {
@@ -180,8 +197,16 @@ __declspec(naked) int weapon_pickup_explode_effect_r(int p0)
         ret
     }
 }
+#else
+int weapon_pickup_explode_effect_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)weapon_pickup_explode_effect)(p0);
+}
+#endif
 
 /* entry thunk at the original address of weapon_mortar_shell_update: register inputs (eax) -> natural C weapon_mortar_shell_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void weapon_mortar_shell_update(void)
 {
     __asm {
@@ -191,3 +216,10 @@ __declspec(naked) void weapon_mortar_shell_update(void)
         ret
     }
 }
+#else
+void weapon_mortar_shell_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)weapon_mortar_shell_update_n)();
+}
+#endif

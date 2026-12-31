@@ -46,6 +46,7 @@ void sprite_slots_destroy(void)
 }
 
 /* sprite_slot_destroy_atomic_44_r: C -> original sprite_slot_destroy_atomic_44 (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int sprite_slot_destroy_atomic_44_r(int p0)
 {
     __asm {
@@ -56,3 +57,10 @@ __declspec(naked) int sprite_slot_destroy_atomic_44_r(int p0)
         ret
     }
 }
+#else
+int sprite_slot_destroy_atomic_44_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)sprite_slot_destroy_atomic_44)(p0);
+}
+#endif

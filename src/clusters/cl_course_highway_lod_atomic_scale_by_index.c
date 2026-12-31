@@ -41,6 +41,7 @@ void course_highway_lod_atomic_scale_by_index_n(RpAtomic *in_eax, int in_ecx)
 }
 
 /* entry thunk at the original address of course_highway_lod_atomic_scale_by_index: register inputs (eax,ecx) -> natural C course_highway_lod_atomic_scale_by_index_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_highway_lod_atomic_scale_by_index(void)
 {
     __asm {
@@ -51,3 +52,10 @@ __declspec(naked) void course_highway_lod_atomic_scale_by_index(void)
         ret
     }
 }
+#else
+void course_highway_lod_atomic_scale_by_index(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)course_highway_lod_atomic_scale_by_index_n)();
+}
+#endif

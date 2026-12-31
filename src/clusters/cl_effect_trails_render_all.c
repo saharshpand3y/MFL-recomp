@@ -62,6 +62,7 @@ void effect_trails_render_all(void)
 }
 
 /* effect_slot_free_r: C -> original effect_slot_free (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void effect_slot_free_r(int p0)
 {
     __asm {
@@ -72,3 +73,10 @@ __declspec(naked) void effect_slot_free_r(int p0)
         ret
     }
 }
+#else
+void effect_slot_free_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int))(void *)effect_slot_free)(p0);
+}
+#endif

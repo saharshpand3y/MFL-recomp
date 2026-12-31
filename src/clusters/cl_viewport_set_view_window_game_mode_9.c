@@ -187,6 +187,7 @@ LAB_00404d2e:
 }
 
 /* hud_message_slide_r: C -> original hud_message_slide (registers eax,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hud_message_slide_r(int p0, int p1)
 {
     __asm {
@@ -197,3 +198,10 @@ __declspec(naked) int hud_message_slide_r(int p0, int p1)
         ret
     }
 }
+#else
+int hud_message_slide_r(int p0, int p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int))(void *)hud_message_slide)(p0, p1);
+}
+#endif

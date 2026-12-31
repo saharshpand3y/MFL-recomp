@@ -21,6 +21,7 @@ void world_sector_list_add_n(void *sector)
 }
 
 /* entry thunk at the original address of world_sector_list_add: register inputs (ecx) -> natural C world_sector_list_add_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void world_sector_list_add(void)
 {
     __asm {
@@ -30,3 +31,10 @@ __declspec(naked) void world_sector_list_add(void)
         ret
     }
 }
+#else
+void world_sector_list_add(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)world_sector_list_add_n)();
+}
+#endif

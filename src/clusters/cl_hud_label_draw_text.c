@@ -86,6 +86,7 @@ void hud_label_draw_text_n(const void *text, float x, float y, const float *c0, 
 }
 
 /* rt2d_text_pixel_to_uv_r: C -> original rt2d_text_pixel_to_uv (registers eax,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rt2d_text_pixel_to_uv_r(float * p0, float p1, float p2)
 {
     __asm {
@@ -97,8 +98,16 @@ __declspec(naked) void rt2d_text_pixel_to_uv_r(float * p0, float p1, float p2)
         ret
     }
 }
+#else
+void rt2d_text_pixel_to_uv_r(float * p0, float p1, float p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(float *, float, float))(void *)rt2d_text_pixel_to_uv)(p0, p1, p2);
+}
+#endif
 
 /* entry thunk at the original address of hud_label_draw_text: register inputs (edi,s0,s1,s2,s3,s4,s5,s6,s7) -> natural C hud_label_draw_text_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void hud_label_draw_text(void)
 {
     __asm {
@@ -116,3 +125,10 @@ __declspec(naked) void hud_label_draw_text(void)
         ret
     }
 }
+#else
+void hud_label_draw_text(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)hud_label_draw_text_n)();
+}
+#endif

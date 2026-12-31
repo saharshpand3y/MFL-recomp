@@ -61,6 +61,7 @@ void car_damage_smoke_spawn(float *position, int car)
 }
 
 /* car_damage_smoke_choose_r: C -> original car_damage_smoke_choose (registers eax,ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void car_damage_smoke_choose_r(int p0, unsigned char * p1)
 {
     __asm {
@@ -70,3 +71,10 @@ __declspec(naked) void car_damage_smoke_choose_r(int p0, unsigned char * p1)
         ret
     }
 }
+#else
+void car_damage_smoke_choose_r(int p0, unsigned char * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int, unsigned char *))(void *)car_damage_smoke_choose)(p0, p1);
+}
+#endif

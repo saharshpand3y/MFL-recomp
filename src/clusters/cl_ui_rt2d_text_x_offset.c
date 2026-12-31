@@ -64,6 +64,7 @@ void ui_rt2d_text_x_offset_n(undefined4 text, float *out_pos, float x, float y, 
 }
 
 /* entry thunk at the original address of ui_rt2d_text_x_offset: register inputs (edi,esi,s0,s1,s2,s3) -> natural C ui_rt2d_text_x_offset_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void ui_rt2d_text_x_offset(void)
 {
     __asm {
@@ -78,3 +79,10 @@ __declspec(naked) void ui_rt2d_text_x_offset(void)
         ret
     }
 }
+#else
+void ui_rt2d_text_x_offset(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)ui_rt2d_text_x_offset_n)();
+}
+#endif

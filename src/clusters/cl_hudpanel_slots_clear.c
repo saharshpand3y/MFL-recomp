@@ -32,6 +32,7 @@ void hudpanel_slots_clear(void)
 }
 
 /* hudpanel_slot_clear_r: C -> original hudpanel_slot_clear (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hudpanel_slot_clear_r(int p0)
 {
     __asm {
@@ -40,3 +41,10 @@ __declspec(naked) int hudpanel_slot_clear_r(int p0)
         ret
     }
 }
+#else
+int hudpanel_slot_clear_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)hudpanel_slot_clear)(p0);
+}
+#endif

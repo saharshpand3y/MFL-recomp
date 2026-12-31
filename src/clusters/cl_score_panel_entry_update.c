@@ -223,6 +223,7 @@ LAB_0041e29b:
 }
 
 /* score_panel_entry_scale_parts_r: C -> original score_panel_entry_scale_parts (registers esi,edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int score_panel_entry_scale_parts_r(int p0, RwV3d * p1)
 {
     __asm {
@@ -236,8 +237,16 @@ __declspec(naked) int score_panel_entry_scale_parts_r(int p0, RwV3d * p1)
         ret
     }
 }
+#else
+int score_panel_entry_scale_parts_r(int p0, RwV3d * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, RwV3d *))(void *)score_panel_entry_scale_parts)(p0, p1);
+}
+#endif
 
 /* score_panel_entry_scale_parts_low_r: C -> original score_panel_entry_scale_parts_low (registers esi,edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int score_panel_entry_scale_parts_low_r(int p0, RwV3d * p1)
 {
     __asm {
@@ -251,8 +260,16 @@ __declspec(naked) int score_panel_entry_scale_parts_low_r(int p0, RwV3d * p1)
         ret
     }
 }
+#else
+int score_panel_entry_scale_parts_low_r(int p0, RwV3d * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, RwV3d *))(void *)score_panel_entry_scale_parts_low)(p0, p1);
+}
+#endif
 
 /* entry thunk at the original address of score_panel_entry_update: register inputs (eax) -> natural C score_panel_entry_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void score_panel_entry_update(void)
 {
     __asm {
@@ -262,3 +279,10 @@ __declspec(naked) void score_panel_entry_update(void)
         ret
     }
 }
+#else
+void score_panel_entry_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)score_panel_entry_update_n)();
+}
+#endif

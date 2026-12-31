@@ -169,6 +169,7 @@ void bomb_explode_n(FxEffectSlot *bomb, float *target_pos)
 }
 
 /* entry thunk at the original address of bomb_explode: register inputs (esi,s0) -> natural C bomb_explode_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void bomb_explode(void)
 {
     __asm {
@@ -179,3 +180,10 @@ __declspec(naked) void bomb_explode(void)
         ret
     }
 }
+#else
+void bomb_explode(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)bomb_explode_n)();
+}
+#endif

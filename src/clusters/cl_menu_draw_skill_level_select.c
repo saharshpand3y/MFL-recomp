@@ -21,6 +21,7 @@
 /*007f01fc*/ extern struct PlayerSlot g_player_slots[4];
 static int ui_draw_framed_rect_r(int reg_eax, float stk0, float stk1, float stk2, float stk3);
 extern void ui_draw_framed_rect(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int ui_draw_framed_rect_r(int reg_eax, float stk0, float stk1, float stk2, float stk3)
 {
     __asm {
@@ -34,6 +35,13 @@ __declspec(naked) int ui_draw_framed_rect_r(int reg_eax, float stk0, float stk1,
         ret
     }
 }
+#else
+int ui_draw_framed_rect_r(int reg_eax, float stk0, float stk1, float stk2, float stk3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, float, float, float, float))(void *)ui_draw_framed_rect)(reg_eax, stk0, stk1, stk2, stk3);
+}
+#endif
 
 /* menu_draw_skill_level_select */
 

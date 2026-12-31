@@ -40,6 +40,7 @@ void rwa_stream_container_instantiate_source_005c06b0_n(char *container, char *s
 }
 
 /* entry thunk at the original address of rwa_stream_container_instantiate_source_005c06b0: register inputs (edi,s0) -> natural C rwa_stream_container_instantiate_source_005c06b0_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_stream_container_instantiate_source_005c06b0(void)
 {
     __asm {
@@ -50,3 +51,10 @@ __declspec(naked) void rwa_stream_container_instantiate_source_005c06b0(void)
         ret
     }
 }
+#else
+void rwa_stream_container_instantiate_source_005c06b0(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_stream_container_instantiate_source_005c06b0_n)();
+}
+#endif

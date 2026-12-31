@@ -56,6 +56,7 @@ void weapon_effects_clear_6a7c78(void)
 }
 
 /* weapon_effect_slot_clear_6a7c78_r: C -> original weapon_effect_slot_clear_6a7c78 (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_effect_slot_clear_6a7c78_r(undefined4 * p0)
 {
     __asm {
@@ -64,8 +65,16 @@ __declspec(naked) int weapon_effect_slot_clear_6a7c78_r(undefined4 * p0)
         ret
     }
 }
+#else
+int weapon_effect_slot_clear_6a7c78_r(undefined4 * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined4 *))(void *)weapon_effect_slot_clear_6a7c78)(p0);
+}
+#endif
 
 /* weapon_fx_slot_clear_c_r: C -> original weapon_fx_slot_clear_c (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_fx_slot_clear_c_r(undefined4 * p0)
 {
     __asm {
@@ -74,3 +83,10 @@ __declspec(naked) int weapon_fx_slot_clear_c_r(undefined4 * p0)
         ret
     }
 }
+#else
+int weapon_fx_slot_clear_c_r(undefined4 * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined4 *))(void *)weapon_fx_slot_clear_c)(p0);
+}
+#endif

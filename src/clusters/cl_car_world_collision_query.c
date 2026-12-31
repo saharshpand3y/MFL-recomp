@@ -103,6 +103,7 @@ undefined4 car_world_collision_query(int car_index,int collision_ctx)
 }
 
 /* triangle_normal_r: C -> original triangle_normal (registers eax,edx,ecx,esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int triangle_normal_r(float * p0, float * p1, float * p2, float * p3)
 {
     __asm {
@@ -116,3 +117,10 @@ __declspec(naked) int triangle_normal_r(float * p0, float * p1, float * p2, floa
         ret
     }
 }
+#else
+int triangle_normal_r(float * p0, float * p1, float * p2, float * p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(float *, float *, float *, float *))(void *)triangle_normal)(p0, p1, p2, p3);
+}
+#endif

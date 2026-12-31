@@ -133,6 +133,7 @@ void time_trial_panel_times_update_n(TimeTrialPanel *panel)
 }
 
 /* time_pack_centiseconds_r: C -> original time_pack_centiseconds (registers eax,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void time_pack_centiseconds_r(const int * p0, int * p1)
 {
     __asm {
@@ -143,8 +144,16 @@ __declspec(naked) void time_pack_centiseconds_r(const int * p0, int * p1)
         ret
     }
 }
+#else
+void time_pack_centiseconds_r(const int * p0, int * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(const int *, int *))(void *)time_pack_centiseconds)(p0, p1);
+}
+#endif
 
 /* time_unpack_centiseconds_r: C -> original time_unpack_centiseconds (registers eax,edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void time_unpack_centiseconds_r(int p0, int * p1)
 {
     __asm {
@@ -156,8 +165,16 @@ __declspec(naked) void time_unpack_centiseconds_r(int p0, int * p1)
         ret
     }
 }
+#else
+void time_unpack_centiseconds_r(int p0, int * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int, int *))(void *)time_unpack_centiseconds)(p0, p1);
+}
+#endif
 
 /* time_make_r: C -> original time_make (registers esi,eax,ecx,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void time_make_r(int * p0, int p1, int p2, float p3)
 {
     __asm {
@@ -172,8 +189,16 @@ __declspec(naked) void time_make_r(int * p0, int p1, int p2, float p3)
         ret
     }
 }
+#else
+void time_make_r(int * p0, int p1, int p2, float p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int *, int, int, float))(void *)time_make)(p0, p1, p2, p3);
+}
+#endif
 
 /* entry thunk at the original address of time_trial_panel_times_update: register inputs (ebx) -> natural C time_trial_panel_times_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void time_trial_panel_times_update(void)
 {
     __asm {
@@ -183,3 +208,10 @@ __declspec(naked) void time_trial_panel_times_update(void)
         ret
     }
 }
+#else
+void time_trial_panel_times_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)time_trial_panel_times_update_n)();
+}
+#endif

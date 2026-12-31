@@ -18,6 +18,7 @@ void course_lod_atomic_set_geometries_n(int atomic, int lower, int second)
 }
 
 /* entry thunk at the original address of course_lod_atomic_set_geometries: register inputs (esi,edi,s0) -> natural C course_lod_atomic_set_geometries_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_lod_atomic_set_geometries(void)
 {
     __asm {
@@ -29,3 +30,10 @@ __declspec(naked) void course_lod_atomic_set_geometries(void)
         ret
     }
 }
+#else
+void course_lod_atomic_set_geometries(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)course_lod_atomic_set_geometries_n)();
+}
+#endif

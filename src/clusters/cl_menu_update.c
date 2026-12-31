@@ -2342,6 +2342,7 @@ LAB_004490d6:
 }
 
 /* menu_team_choice_step_r: C -> original menu_team_choice_step (registers eax,esi,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int menu_team_choice_step_r(int p0, int p1, int p2)
 {
     __asm {
@@ -2355,8 +2356,16 @@ __declspec(naked) int menu_team_choice_step_r(int p0, int p1, int p2)
         ret
     }
 }
+#else
+int menu_team_choice_step_r(int p0, int p1, int p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int, int))(void *)menu_team_choice_step)(p0, p1, p2);
+}
+#endif
 
 /* career_flag_clear_r: C -> original career_flag_clear (registers ecx,eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int career_flag_clear_r(int p0, int p1)
 {
     __asm {
@@ -2366,3 +2375,10 @@ __declspec(naked) int career_flag_clear_r(int p0, int p1)
         ret
     }
 }
+#else
+int career_flag_clear_r(int p0, int p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int))(void *)career_flag_clear)(p0, p1);
+}
+#endif

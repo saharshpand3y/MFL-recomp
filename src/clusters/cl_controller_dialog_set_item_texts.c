@@ -49,6 +49,7 @@ void controller_dialog_set_item_texts_n(void *dialog)
 }
 
 /* entry thunk at the original address of controller_dialog_set_item_texts: register inputs (eax) -> natural C controller_dialog_set_item_texts_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void controller_dialog_set_item_texts(void)
 {
     __asm {
@@ -58,3 +59,10 @@ __declspec(naked) void controller_dialog_set_item_texts(void)
         ret
     }
 }
+#else
+void controller_dialog_set_item_texts(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)controller_dialog_set_item_texts_n)();
+}
+#endif

@@ -344,6 +344,7 @@ LAB_004a9200:
 }
 
 /* video_mode_name_format_004a8670_r: C -> original video_mode_name_format_004a8670 (registers ebx,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int video_mode_name_format_004a8670_r(int p0, undefined4 p1)
 {
     __asm {
@@ -356,3 +357,10 @@ __declspec(naked) int video_mode_name_format_004a8670_r(int p0, undefined4 p1)
         ret
     }
 }
+#else
+int video_mode_name_format_004a8670_r(int p0, undefined4 p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, undefined4))(void *)video_mode_name_format_004a8670)(p0, p1);
+}
+#endif

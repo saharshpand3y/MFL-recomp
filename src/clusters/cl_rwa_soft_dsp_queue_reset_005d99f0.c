@@ -230,6 +230,7 @@ char *rwa_soft_dsp_process_005d9ad0(char *node, void *unused)
 }
 
 /* entry thunk at the original address of rwa_soft_dsp_queue_reset_005d99f0: register inputs (eax) -> natural C rwa_soft_dsp_queue_reset_005d99f0_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_soft_dsp_queue_reset_005d99f0(void)
 {
     __asm {
@@ -243,3 +244,10 @@ __declspec(naked) void rwa_soft_dsp_queue_reset_005d99f0(void)
         ret
     }
 }
+#else
+void rwa_soft_dsp_queue_reset_005d99f0(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_soft_dsp_queue_reset_005d99f0_n)();
+}
+#endif

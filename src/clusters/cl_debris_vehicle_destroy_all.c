@@ -73,6 +73,7 @@ void debris_vehicle_destroy_all(char *vehicle)
 }
 
 /* rwp_world_current_deactivate_r: C -> original rwp_world_current_deactivate (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int rwp_world_current_deactivate_r(int p0)
 {
     __asm {
@@ -81,3 +82,10 @@ __declspec(naked) int rwp_world_current_deactivate_r(int p0)
         ret
     }
 }
+#else
+int rwp_world_current_deactivate_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)rwp_world_current_deactivate)(p0);
+}
+#endif

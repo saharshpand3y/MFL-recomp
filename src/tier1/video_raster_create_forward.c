@@ -7,5 +7,4 @@
 int __cdecl video_raster_create_forward(undefined4 raster_arg,char *unused_arg)
 {
   return video_raster_create(raster_arg);
-  return;
 }

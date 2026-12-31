@@ -86,6 +86,7 @@ void effect_sprites_render_all(void)
 }
 
 /* entry thunk at the original address of effect_sprite_set_alpha_and_render: register inputs (eax) -> natural C effect_sprite_set_alpha_and_render_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void effect_sprite_set_alpha_and_render(void)
 {
     __asm {
@@ -95,3 +96,10 @@ __declspec(naked) void effect_sprite_set_alpha_and_render(void)
         ret
     }
 }
+#else
+void effect_sprite_set_alpha_and_render(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)effect_sprite_set_alpha_and_render_n)();
+}
+#endif

@@ -461,6 +461,7 @@ LAB_0045b28a:
 }
 
 /* course_highway_lod_atomic_clone_a_r: C -> original course_highway_lod_atomic_clone_a (registers eax,ebx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int course_highway_lod_atomic_clone_a_r(undefined4 * p0, int p1)
 {
     __asm {
@@ -472,8 +473,16 @@ __declspec(naked) int course_highway_lod_atomic_clone_a_r(undefined4 * p0, int p
         ret
     }
 }
+#else
+int course_highway_lod_atomic_clone_a_r(undefined4 * p0, int p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined4 *, int))(void *)course_highway_lod_atomic_clone_a)(p0, p1);
+}
+#endif
 
 /* course_highway_lod_atomic_clone_b_r: C -> original course_highway_lod_atomic_clone_b (registers eax,esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int course_highway_lod_atomic_clone_b_r(int p0, int p1)
 {
     __asm {
@@ -485,8 +494,16 @@ __declspec(naked) int course_highway_lod_atomic_clone_b_r(int p0, int p1)
         ret
     }
 }
+#else
+int course_highway_lod_atomic_clone_b_r(int p0, int p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int))(void *)course_highway_lod_atomic_clone_b)(p0, p1);
+}
+#endif
 
 /* course_highway_lod_atomic_scale_by_index_r: C -> original course_highway_lod_atomic_scale_by_index (registers eax,ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int course_highway_lod_atomic_scale_by_index_r(RpAtomic * p0, int p1)
 {
     __asm {
@@ -496,8 +513,16 @@ __declspec(naked) int course_highway_lod_atomic_scale_by_index_r(RpAtomic * p0, 
         ret
     }
 }
+#else
+int course_highway_lod_atomic_scale_by_index_r(RpAtomic * p0, int p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(RpAtomic *, int))(void *)course_highway_lod_atomic_scale_by_index)(p0, p1);
+}
+#endif
 
 /* course_highway_lod_objects_setup_r: C -> original course_highway_lod_objects_setup (registers ebx,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int course_highway_lod_objects_setup_r(int p0, int p1)
 {
     __asm {
@@ -510,3 +535,10 @@ __declspec(naked) int course_highway_lod_objects_setup_r(int p0, int p1)
         ret
     }
 }
+#else
+int course_highway_lod_objects_setup_r(int p0, int p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int))(void *)course_highway_lod_objects_setup)(p0, p1);
+}
+#endif

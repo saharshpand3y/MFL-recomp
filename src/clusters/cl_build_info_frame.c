@@ -20,6 +20,7 @@ void build_info_frame(int draw_arg_a, int draw_arg_b)
 }
 
 /* build_info_display_r: C -> original build_info_display (registers ecx,eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void build_info_display_r(int p0, int p1)
 {
     __asm {
@@ -29,3 +30,10 @@ __declspec(naked) void build_info_display_r(int p0, int p1)
         ret
     }
 }
+#else
+void build_info_display_r(int p0, int p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(int, int))(void *)build_info_display)(p0, p1);
+}
+#endif

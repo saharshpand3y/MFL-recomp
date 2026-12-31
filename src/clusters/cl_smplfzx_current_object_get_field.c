@@ -33,6 +33,7 @@ int smplfzx_object_get_position(int index, int *out)
 }
 
 /* entry thunk at the original address of smplfzx_current_object_get_field: register inputs (esi) -> natural C smplfzx_current_object_get_field_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void smplfzx_current_object_get_field(void)
 {
     __asm {
@@ -42,3 +43,10 @@ __declspec(naked) void smplfzx_current_object_get_field(void)
         ret
     }
 }
+#else
+void smplfzx_current_object_get_field(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)smplfzx_current_object_get_field_n)();
+}
+#endif

@@ -127,6 +127,7 @@ void powerup_collision_callback(int trigger_obj, int collider_obj)
 }
 
 /* powerup_collision_vector_to_car_r: C -> original powerup_collision_vector_to_car (registers eax,esi,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) double powerup_collision_vector_to_car_r(int p0, float * p1, int * p2)
 {
     __asm {
@@ -140,3 +141,10 @@ __declspec(naked) double powerup_collision_vector_to_car_r(int p0, float * p1, i
         ret
     }
 }
+#else
+double powerup_collision_vector_to_car_r(int p0, float * p1, int * p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((double (*)(int, float *, int *))(void *)powerup_collision_vector_to_car)(p0, p1, p2);
+}
+#endif

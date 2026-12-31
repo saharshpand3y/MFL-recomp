@@ -350,6 +350,7 @@ fail_nodes:
 }
 
 /* rwa_unit2452a0_005c0560_r: C -> original rwa_unit2452a0_005c0560 (registers edi,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void * rwa_unit2452a0_005c0560_r(void * p0, RwaLLink * p1)
 {
     __asm {
@@ -362,8 +363,16 @@ __declspec(naked) void * rwa_unit2452a0_005c0560_r(void * p0, RwaLLink * p1)
         ret
     }
 }
+#else
+void * rwa_unit2452a0_005c0560_r(void * p0, RwaLLink * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((void * (*)(void *, RwaLLink *))(void *)rwa_unit2452a0_005c0560)(p0, p1);
+}
+#endif
 
 /* entry thunk at the original address of rwa_stream_container_node_list_purge_005c07f0: register inputs (esi) -> natural C rwa_stream_container_node_list_purge_005c07f0_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_stream_container_node_list_purge_005c07f0(void)
 {
     __asm {
@@ -373,3 +382,10 @@ __declspec(naked) void rwa_stream_container_node_list_purge_005c07f0(void)
         ret
     }
 }
+#else
+void rwa_stream_container_node_list_purge_005c07f0(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_stream_container_node_list_purge_005c07f0_n)();
+}
+#endif

@@ -394,6 +394,7 @@ settle:
 }
 
 /* triangle_normal_r: C -> original triangle_normal (registers eax,edx,ecx,esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void triangle_normal_r(float * p0, float * p1, float * p2, float * p3)
 {
     __asm {
@@ -407,8 +408,16 @@ __declspec(naked) void triangle_normal_r(float * p0, float * p1, float * p2, flo
         ret
     }
 }
+#else
+void triangle_normal_r(float * p0, float * p1, float * p2, float * p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(float *, float *, float *, float *))(void *)triangle_normal)(p0, p1, p2, p3);
+}
+#endif
 
 /* entry thunk at the original address of car_wheel_contact_update: register inputs (eax,edi,s0) -> natural C car_wheel_contact_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void car_wheel_contact_update(void)
 {
     __asm {
@@ -420,3 +429,10 @@ __declspec(naked) void car_wheel_contact_update(void)
         ret
     }
 }
+#else
+void car_wheel_contact_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)car_wheel_contact_update_n)();
+}
+#endif

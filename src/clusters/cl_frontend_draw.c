@@ -285,6 +285,7 @@ button:
 }
 
 /* course_flag_30_set_r: C -> original course_flag_30_set (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int course_flag_30_set_r(unsigned int * p0)
 {
     __asm {
@@ -293,3 +294,10 @@ __declspec(naked) int course_flag_30_set_r(unsigned int * p0)
         ret
     }
 }
+#else
+int course_flag_30_set_r(unsigned int * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(unsigned int *))(void *)course_flag_30_set)(p0);
+}
+#endif

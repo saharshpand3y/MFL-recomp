@@ -103,6 +103,7 @@ void race_phase_5_update_n(int elapsed_ticks)
 }
 
 /* entry thunk at the original address of race_phase_5_update: register inputs (eax) -> natural C race_phase_5_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void race_phase_5_update(void)
 {
     __asm {
@@ -112,3 +113,10 @@ __declspec(naked) void race_phase_5_update(void)
         ret
     }
 }
+#else
+void race_phase_5_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)race_phase_5_update_n)();
+}
+#endif

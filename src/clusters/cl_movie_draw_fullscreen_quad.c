@@ -102,6 +102,7 @@ void movie_draw_fullscreen_quad_n(const float *min, const unsigned char *rgba, M
 }
 
 /* entry thunk at the original address of movie_draw_fullscreen_quad: register inputs (ecx,eax,ebx,s0,s1) -> natural C movie_draw_fullscreen_quad_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void movie_draw_fullscreen_quad(void)
 {
     __asm {
@@ -115,3 +116,10 @@ __declspec(naked) void movie_draw_fullscreen_quad(void)
         ret
     }
 }
+#else
+void movie_draw_fullscreen_quad(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)movie_draw_fullscreen_quad_n)();
+}
+#endif

@@ -24,6 +24,7 @@ void course_highway_lod_atomic_clone_b_n(int in_esi, RpAtomic *in_eax)
 }
 
 /* entry thunk at the original address of course_highway_lod_atomic_clone_b: register inputs (esi,eax) -> natural C course_highway_lod_atomic_clone_b_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_highway_lod_atomic_clone_b(void)
 {
     __asm {
@@ -34,3 +35,10 @@ __declspec(naked) void course_highway_lod_atomic_clone_b(void)
         ret
     }
 }
+#else
+void course_highway_lod_atomic_clone_b(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)course_highway_lod_atomic_clone_b_n)();
+}
+#endif

@@ -37,6 +37,7 @@ RwUInt32 rwa_wave_conv_vag_gcnadpcm_005c7280(const char *format, const RwUInt8 *
 }
 
 /* _RwaWaveConvGCNADPCMEncodeHeader_r: C -> original _RwaWaveConvGCNADPCMEncodeHeader (registers eax,ecx,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) RwInt32 _RwaWaveConvGCNADPCMEncodeHeader_r(void * p0, RwUInt32 p1, RwUInt16 * p2, const char * p3)
 {
     __asm {
@@ -49,3 +50,10 @@ __declspec(naked) RwInt32 _RwaWaveConvGCNADPCMEncodeHeader_r(void * p0, RwUInt32
         ret
     }
 }
+#else
+RwInt32 _RwaWaveConvGCNADPCMEncodeHeader_r(void * p0, RwUInt32 p1, RwUInt16 * p2, const char * p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((RwInt32 (*)(void *, RwUInt32, RwUInt16 *, const char *))(void *)_RwaWaveConvGCNADPCMEncodeHeader)(p0, p1, p2, p3);
+}
+#endif

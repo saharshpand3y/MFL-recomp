@@ -128,6 +128,7 @@ HeightGrid *course_height_grid_build(int world, const HeightGridBox *box)
 }
 
 /* course_ray_hit_surfaces_collect_r: C -> original course_ray_hit_surfaces_collect (registers s0,s1,s2,edx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int course_ray_hit_surfaces_collect_r(float * p0, float * p1, int * p2, int p3)
 {
     __asm {
@@ -140,3 +141,10 @@ __declspec(naked) int course_ray_hit_surfaces_collect_r(float * p0, float * p1, 
         ret
     }
 }
+#else
+int course_ray_hit_surfaces_collect_r(float * p0, float * p1, int * p2, int p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(float *, float *, int *, int))(void *)course_ray_hit_surfaces_collect)(p0, p1, p2, p3);
+}
+#endif

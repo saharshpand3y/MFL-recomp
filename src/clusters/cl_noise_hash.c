@@ -29,6 +29,7 @@ float noise_smooth_value(float x, uint mask)
 }
 
 /* entry thunk at the original address of noise_hash: register inputs (eax,ecx) -> natural C noise_hash_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void noise_hash(void)
 {
     __asm {
@@ -41,3 +42,10 @@ __declspec(naked) void noise_hash(void)
         ret
     }
 }
+#else
+void noise_hash(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)noise_hash_n)();
+}
+#endif

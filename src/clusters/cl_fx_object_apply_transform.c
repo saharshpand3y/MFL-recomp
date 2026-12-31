@@ -25,6 +25,7 @@ void fx_object_apply_transform_n(int *in_esi)
 }
 
 /* entry thunk at the original address of fx_object_apply_transform: register inputs (esi) -> natural C fx_object_apply_transform_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void fx_object_apply_transform(void)
 {
     __asm {
@@ -34,3 +35,10 @@ __declspec(naked) void fx_object_apply_transform(void)
         ret
     }
 }
+#else
+void fx_object_apply_transform(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)fx_object_apply_transform_n)();
+}
+#endif

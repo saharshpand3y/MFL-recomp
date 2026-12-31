@@ -41,6 +41,7 @@ void effect_sprite_init_n(undefined4 *sprite, undefined4 *src_matrix, undefined4
 }
 
 /* entry thunk at the original address of effect_sprite_init: register inputs (eax,s0,s1,s2,s3) -> natural C effect_sprite_init_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void effect_sprite_init(void)
 {
     __asm {
@@ -54,3 +55,10 @@ __declspec(naked) void effect_sprite_init(void)
         ret
     }
 }
+#else
+void effect_sprite_init(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)effect_sprite_init_n)();
+}
+#endif

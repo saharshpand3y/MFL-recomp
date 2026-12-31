@@ -86,6 +86,7 @@ int video_config_dialog_cb_4a8e60_n(void *dialog, unsigned int msg, unsigned int
 }
 
 /* video_dialog_init_004a8bd0_r: C -> original video_dialog_init_004a8bd0 (registers eax,s0,s1,s2) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void video_dialog_init_004a8bd0_r(void * p0, unsigned int p1, unsigned int p2, int p3)
 {
     __asm {
@@ -98,8 +99,16 @@ __declspec(naked) void video_dialog_init_004a8bd0_r(void * p0, unsigned int p1, 
         ret
     }
 }
+#else
+void video_dialog_init_004a8bd0_r(void * p0, unsigned int p1, unsigned int p2, int p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void *, unsigned int, unsigned int, int))(void *)video_dialog_init_004a8bd0)(p0, p1, p2, p3);
+}
+#endif
 
 /* video_dialog_mode_changed_r: C -> original video_dialog_mode_changed (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void video_dialog_mode_changed_r(void * p0)
 {
     __asm {
@@ -108,8 +117,16 @@ __declspec(naked) void video_dialog_mode_changed_r(void * p0)
         ret
     }
 }
+#else
+void video_dialog_mode_changed_r(void * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void *))(void *)video_dialog_mode_changed)(p0);
+}
+#endif
 
 /* video_dialog_subsystem_changed_r: C -> original video_dialog_subsystem_changed (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void video_dialog_subsystem_changed_r(void * p0)
 {
     __asm {
@@ -118,8 +135,16 @@ __declspec(naked) void video_dialog_subsystem_changed_r(void * p0)
         ret
     }
 }
+#else
+void video_dialog_subsystem_changed_r(void * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void *))(void *)video_dialog_subsystem_changed)(p0);
+}
+#endif
 
 /* entry thunk at the original address of video_config_dialog_cb_4a8e60: register inputs (s0,s1,s2,s3) -> natural C video_config_dialog_cb_4a8e60_n; ret 16 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void video_config_dialog_cb_4a8e60(void)
 {
     __asm {
@@ -132,3 +157,10 @@ __declspec(naked) void video_config_dialog_cb_4a8e60(void)
         ret 16
     }
 }
+#else
+void video_config_dialog_cb_4a8e60(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)video_config_dialog_cb_4a8e60_n)();
+}
+#endif

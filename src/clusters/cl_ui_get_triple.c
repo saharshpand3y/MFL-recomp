@@ -21,6 +21,7 @@ void ui_get_triple_n(int a, int b, undefined4 *out_x, undefined4 *out_y, undefin
 }
 
 /* entry thunk at the original address of ui_get_triple: register inputs (eax,ecx,s0,s1,s2) -> natural C ui_get_triple_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void ui_get_triple(void)
 {
     __asm {
@@ -34,3 +35,10 @@ __declspec(naked) void ui_get_triple(void)
         ret
     }
 }
+#else
+void ui_get_triple(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)ui_get_triple_n)();
+}
+#endif

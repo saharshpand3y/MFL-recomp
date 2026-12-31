@@ -26,6 +26,7 @@ void gamma_table_build_n(unsigned short *ramps, float gamma, float scale)
 }
 
 /* entry thunk at the original address of gamma_table_build: register inputs (eax,s0,s1) -> natural C gamma_table_build_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void gamma_table_build(void)
 {
     __asm {
@@ -37,3 +38,10 @@ __declspec(naked) void gamma_table_build(void)
         ret
     }
 }
+#else
+void gamma_table_build(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)gamma_table_build_n)();
+}
+#endif

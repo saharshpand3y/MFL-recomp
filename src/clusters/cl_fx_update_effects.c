@@ -35,6 +35,7 @@ typedef struct CourseFx CourseFx; /* defined in clusters/cl_fx_course_specific_u
 /*007ef7f4*/ extern float g_tick_seconds;
 static float10 explosion_spawn_fx_r(void *fx_obj);
 extern void explosion_spawn_fx(void);
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) float10 explosion_spawn_fx_r(void *fx_obj)
 {
     __asm {
@@ -43,6 +44,13 @@ __declspec(naked) float10 explosion_spawn_fx_r(void *fx_obj)
         ret
     }
 }
+#else
+float10 explosion_spawn_fx_r(void *fx_obj)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((float10 (*)(void *))(void *)explosion_spawn_fx)(fx_obj);
+}
+#endif
 
 extern void fx_course_specific_update_n(CourseFx *fx);
 

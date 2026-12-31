@@ -59,6 +59,7 @@ void hudpanel_markers_update_active(void)
 }
 
 /* hudpanel_cursor_update_r: C -> original hudpanel_cursor_update (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int hudpanel_cursor_update_r(float * p0)
 {
     __asm {
@@ -69,4 +70,11 @@ __declspec(naked) int hudpanel_cursor_update_r(float * p0)
         ret
     }
 }
+#else
+int hudpanel_cursor_update_r(float * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(float *))(void *)hudpanel_cursor_update)(p0);
+}
+#endif
 

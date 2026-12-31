@@ -35,6 +35,7 @@ void debris_cull_update_n(int debris)
 }
 
 /* entry thunk at the original address of debris_cull_update: register inputs (ebx) -> natural C debris_cull_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void debris_cull_update(void)
 {
     __asm {
@@ -44,3 +45,10 @@ __declspec(naked) void debris_cull_update(void)
         ret
     }
 }
+#else
+void debris_cull_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)debris_cull_update_n)();
+}
+#endif

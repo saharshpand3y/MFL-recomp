@@ -64,6 +64,7 @@ void weapon_oil_pick_slot_forward(const int *matrix)
 }
 
 /* entry thunk at the original address of weapon_oil_pick_slot: register inputs (eax) -> natural C weapon_oil_pick_slot_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void weapon_oil_pick_slot(void)
 {
     __asm {
@@ -73,3 +74,10 @@ __declspec(naked) void weapon_oil_pick_slot(void)
         ret
     }
 }
+#else
+void weapon_oil_pick_slot(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)weapon_oil_pick_slot_n)();
+}
+#endif

@@ -275,6 +275,7 @@ LAB_0041f76a:
 }
 
 /* entry thunk at the original address of kc_panel_entry_update: register inputs (esi) -> natural C kc_panel_entry_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void kc_panel_entry_update(void)
 {
     __asm {
@@ -284,3 +285,10 @@ __declspec(naked) void kc_panel_entry_update(void)
         ret
     }
 }
+#else
+void kc_panel_entry_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)kc_panel_entry_update_n)();
+}
+#endif

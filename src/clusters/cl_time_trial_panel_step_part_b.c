@@ -47,6 +47,7 @@ void time_trial_panel_step_part_b_n(int slots)
 }
 
 /* entry thunk at the original address of time_trial_panel_step_part_b: register inputs (edi) -> natural C time_trial_panel_step_part_b_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void time_trial_panel_step_part_b(void)
 {
     __asm {
@@ -56,3 +57,10 @@ __declspec(naked) void time_trial_panel_step_part_b(void)
         ret
     }
 }
+#else
+void time_trial_panel_step_part_b(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)time_trial_panel_step_part_b_n)();
+}
+#endif

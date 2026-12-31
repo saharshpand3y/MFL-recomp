@@ -89,6 +89,7 @@ int controller_dialog_run_cb_4a7fd0_n(void *dialog, unsigned int msg, unsigned i
 }
 
 /* controller_dialog_set_item_texts_r: C -> original controller_dialog_set_item_texts (registers eax,s0,s1,s2) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void controller_dialog_set_item_texts_r(void * p0, unsigned int p1, unsigned int p2, int p3)
 {
     __asm {
@@ -101,8 +102,16 @@ __declspec(naked) void controller_dialog_set_item_texts_r(void * p0, unsigned in
         ret
     }
 }
+#else
+void controller_dialog_set_item_texts_r(void * p0, unsigned int p1, unsigned int p2, int p3)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void *, unsigned int, unsigned int, int))(void *)controller_dialog_set_item_texts)(p0, p1, p2, p3);
+}
+#endif
 
 /* dialog_controller_device_changed_r: C -> original dialog_controller_device_changed (registers eax,ecx,edx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void dialog_controller_device_changed_r(unsigned int p0, void * p1, int p2)
 {
     __asm {
@@ -113,8 +122,16 @@ __declspec(naked) void dialog_controller_device_changed_r(unsigned int p0, void 
         ret
     }
 }
+#else
+void dialog_controller_device_changed_r(unsigned int p0, void * p1, int p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(unsigned int, void *, int))(void *)dialog_controller_device_changed)(p0, p1, p2);
+}
+#endif
 
 /* entry thunk at the original address of controller_dialog_run_cb_4a7fd0: register inputs (s0,s1,s2,s3) -> natural C controller_dialog_run_cb_4a7fd0_n; ret 16 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void controller_dialog_run_cb_4a7fd0(void)
 {
     __asm {
@@ -127,3 +144,10 @@ __declspec(naked) void controller_dialog_run_cb_4a7fd0(void)
         ret 16
     }
 }
+#else
+void controller_dialog_run_cb_4a7fd0(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)controller_dialog_run_cb_4a7fd0_n)();
+}
+#endif

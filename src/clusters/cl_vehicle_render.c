@@ -123,6 +123,7 @@ void vehicle_render(int vehicle_index, RwCamera *camera)
 }
 
 /* vehicle_exhaust_flame_particle_add_r: C -> original vehicle_exhaust_flame_particle_add (registers esi,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void vehicle_exhaust_flame_particle_add_r(VehicleRecord * p0, RwCamera * p1)
 {
     __asm {
@@ -135,4 +136,11 @@ __declspec(naked) void vehicle_exhaust_flame_particle_add_r(VehicleRecord * p0, 
         ret
     }
 }
+#else
+void vehicle_exhaust_flame_particle_add_r(VehicleRecord * p0, RwCamera * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(VehicleRecord *, RwCamera *))(void *)vehicle_exhaust_flame_particle_add)(p0, p1);
+}
+#endif
 

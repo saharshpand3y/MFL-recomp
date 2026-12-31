@@ -22,6 +22,7 @@ void debris_update_twice_n(int in_eax)
 }
 
 /* vehicle_debris_update_one_r: C -> original vehicle_debris_update_one (registers ebx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int vehicle_debris_update_one_r(int p0)
 {
     __asm {
@@ -32,8 +33,16 @@ __declspec(naked) int vehicle_debris_update_one_r(int p0)
         ret
     }
 }
+#else
+int vehicle_debris_update_one_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)vehicle_debris_update_one)(p0);
+}
+#endif
 
 /* entry thunk at the original address of debris_update_twice: register inputs (eax) -> natural C debris_update_twice_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void debris_update_twice(void)
 {
     __asm {
@@ -43,3 +52,10 @@ __declspec(naked) void debris_update_twice(void)
         ret
     }
 }
+#else
+void debris_update_twice(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)debris_update_twice_n)();
+}
+#endif

@@ -135,6 +135,7 @@ int rwa_stream_container_update_005c1870(char *container, char *stream, RwUInt32
 }
 
 /* FUN_005bfee0_r: C -> original FUN_005bfee0 (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void FUN_005bfee0_r(char * p0)
 {
     __asm {
@@ -145,8 +146,16 @@ __declspec(naked) void FUN_005bfee0_r(char * p0)
         ret
     }
 }
+#else
+void FUN_005bfee0_r(char * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(char *))(void *)FUN_005bfee0)(p0);
+}
+#endif
 
 /* FUN_005c02a0_r: C -> original FUN_005c02a0 (registers ebx,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int FUN_005c02a0_r(void * p0, char * p1)
 {
     __asm {
@@ -159,8 +168,16 @@ __declspec(naked) int FUN_005c02a0_r(void * p0, char * p1)
         ret
     }
 }
+#else
+int FUN_005c02a0_r(void * p0, char * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *, char *))(void *)FUN_005c02a0)(p0, p1);
+}
+#endif
 
 /* _rwaStreamContainerInstaniateSource_r: C -> original _rwaStreamContainerInstaniateSource (registers edi,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void _rwaStreamContainerInstaniateSource_r(char * p0, char * p1)
 {
     __asm {
@@ -173,8 +190,16 @@ __declspec(naked) void _rwaStreamContainerInstaniateSource_r(char * p0, char * p
         ret
     }
 }
+#else
+void _rwaStreamContainerInstaniateSource_r(char * p0, char * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(char *, char *))(void *)_rwaStreamContainerInstaniateSource)(p0, p1);
+}
+#endif
 
 /* _RwaStreamContainerUpdateStreamPos_r: C -> original _RwaStreamContainerUpdateStreamPos (registers eax,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void _RwaStreamContainerUpdateStreamPos_r(char * p0, char * p1, RwUInt32 * p2)
 {
     __asm {
@@ -186,8 +211,16 @@ __declspec(naked) void _RwaStreamContainerUpdateStreamPos_r(char * p0, char * p1
         ret
     }
 }
+#else
+void _RwaStreamContainerUpdateStreamPos_r(char * p0, char * p1, RwUInt32 * p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(char *, char *, RwUInt32 *))(void *)_RwaStreamContainerUpdateStreamPos)(p0, p1, p2);
+}
+#endif
 
 /* _rwaStreamContainerSetPitch_r: C -> original _rwaStreamContainerSetPitch (registers eax,ebx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void _rwaStreamContainerSetPitch_r(RwUInt32 * p0, char * p1)
 {
     __asm {
@@ -199,8 +232,16 @@ __declspec(naked) void _rwaStreamContainerSetPitch_r(RwUInt32 * p0, char * p1)
         ret
     }
 }
+#else
+void _rwaStreamContainerSetPitch_r(RwUInt32 * p0, char * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(RwUInt32 *, char *))(void *)_rwaStreamContainerSetPitch)(p0, p1);
+}
+#endif
 
 /* FUN_005c09e0_r: C -> original FUN_005c09e0 (registers edx,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void FUN_005c09e0_r(RwUInt32 * p0, char * p1, char * p2)
 {
     __asm {
@@ -212,8 +253,16 @@ __declspec(naked) void FUN_005c09e0_r(RwUInt32 * p0, char * p1, char * p2)
         ret
     }
 }
+#else
+void FUN_005c09e0_r(RwUInt32 * p0, char * p1, char * p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(RwUInt32 *, char *, char *))(void *)FUN_005c09e0)(p0, p1, p2);
+}
+#endif
 
 /* FUN_005c01e0_r: C -> original FUN_005c01e0 (registers eax,ecx,edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void FUN_005c01e0_r(char * p0, char * p1, RwUInt32 p2)
 {
     __asm {
@@ -226,8 +275,16 @@ __declspec(naked) void FUN_005c01e0_r(char * p0, char * p1, RwUInt32 p2)
         ret
     }
 }
+#else
+void FUN_005c01e0_r(char * p0, char * p1, RwUInt32 p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(char *, char *, RwUInt32))(void *)FUN_005c01e0)(p0, p1, p2);
+}
+#endif
 
 /* entry thunk at the original address of rwa_stream_container_state_machine_005c1720: register inputs (eax,edx,ecx) -> natural C rwa_stream_container_state_machine_005c1720_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_stream_container_state_machine_005c1720(void)
 {
     __asm {
@@ -239,3 +296,10 @@ __declspec(naked) void rwa_stream_container_state_machine_005c1720(void)
         ret
     }
 }
+#else
+void rwa_stream_container_state_machine_005c1720(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_stream_container_state_machine_005c1720_n)();
+}
+#endif

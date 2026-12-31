@@ -283,6 +283,7 @@ int camera_race_setup(void *camera, int unused, int arg)
 }
 
 /* ui_get_triple_r: C -> original ui_get_triple (registers s0,s1,s2,eax,ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void ui_get_triple_r(float * p0, int * p1, int * p2, int p3, int p4)
 {
     __asm {
@@ -296,3 +297,10 @@ __declspec(naked) void ui_get_triple_r(float * p0, int * p1, int * p2, int p3, i
         ret
     }
 }
+#else
+void ui_get_triple_r(float * p0, int * p1, int * p2, int p3, int p4)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(float *, int *, int *, int, int))(void *)ui_get_triple)(p0, p1, p2, p3, p4);
+}
+#endif

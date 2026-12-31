@@ -133,6 +133,7 @@ void menu_draw_team_select(void)
 }
 
 /* ui_draw_framed_rect_r: C -> original ui_draw_framed_rect (registers eax,s0,s1,s2,s3) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void ui_draw_framed_rect_r(unsigned char p0, float p1, float p2, float p3, float p4)
 {
     __asm {
@@ -146,3 +147,10 @@ __declspec(naked) void ui_draw_framed_rect_r(unsigned char p0, float p1, float p
         ret
     }
 }
+#else
+void ui_draw_framed_rect_r(unsigned char p0, float p1, float p2, float p3, float p4)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(unsigned char, float, float, float, float))(void *)ui_draw_framed_rect)(p0, p1, p2, p3, p4);
+}
+#endif

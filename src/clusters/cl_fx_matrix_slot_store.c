@@ -65,6 +65,7 @@ void fx_matrix_slot_store_n(int has_matrix, RwMatrix *matrix, float scale)
 }
 
 /* entry thunk at the original address of fx_matrix_slot_store: register inputs (eax,s0,s1) -> natural C fx_matrix_slot_store_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void fx_matrix_slot_store(void)
 {
     __asm {
@@ -76,3 +77,10 @@ __declspec(naked) void fx_matrix_slot_store(void)
         ret
     }
 }
+#else
+void fx_matrix_slot_store(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)fx_matrix_slot_store_n)();
+}
+#endif

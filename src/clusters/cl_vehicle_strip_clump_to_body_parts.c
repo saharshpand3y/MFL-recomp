@@ -73,6 +73,7 @@ void vehicle_strip_clump_to_body_parts_n(VehicleRecord *vehicle_record)
 }
 
 /* entry thunk at the original address of vehicle_strip_clump_to_body_parts: register inputs (eax) -> natural C vehicle_strip_clump_to_body_parts_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void vehicle_strip_clump_to_body_parts(void)
 {
     __asm {
@@ -82,3 +83,10 @@ __declspec(naked) void vehicle_strip_clump_to_body_parts(void)
         ret
     }
 }
+#else
+void vehicle_strip_clump_to_body_parts(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)vehicle_strip_clump_to_body_parts_n)();
+}
+#endif

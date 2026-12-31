@@ -55,6 +55,7 @@ void load_endpoint_panel(void)
 }
 
 /* endpoint_panel_attach_clump_r: C -> original endpoint_panel_attach_clump (registers eax,ebx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int endpoint_panel_attach_clump_r(int p0, void * p1)
 {
     __asm {
@@ -66,3 +67,10 @@ __declspec(naked) int endpoint_panel_attach_clump_r(int p0, void * p1)
         ret
     }
 }
+#else
+int endpoint_panel_attach_clump_r(int p0, void * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, void *))(void *)endpoint_panel_attach_clump)(p0, p1);
+}
+#endif

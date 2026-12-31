@@ -29,6 +29,7 @@ int * weapon_find_descriptor_n(int in_esi)
 }
 
 /* entry thunk at the original address of weapon_find_descriptor: register inputs (esi) -> natural C weapon_find_descriptor_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void weapon_find_descriptor(void)
 {
     __asm {
@@ -38,3 +39,10 @@ __declspec(naked) void weapon_find_descriptor(void)
         ret
     }
 }
+#else
+void weapon_find_descriptor(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)weapon_find_descriptor_n)();
+}
+#endif

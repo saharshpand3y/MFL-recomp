@@ -43,6 +43,7 @@ void video_dialog_fill_modes(void *combo)
 }
 
 /* video_mode_name_format_004a8670_r: C -> original video_mode_name_format_004a8670 (registers ebx,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void video_mode_name_format_004a8670_r(VideoMode * p0, char * p1)
 {
     __asm {
@@ -55,3 +56,10 @@ __declspec(naked) void video_mode_name_format_004a8670_r(VideoMode * p0, char * 
         ret
     }
 }
+#else
+void video_mode_name_format_004a8670_r(VideoMode * p0, char * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(VideoMode *, char *))(void *)video_mode_name_format_004a8670)(p0, p1);
+}
+#endif

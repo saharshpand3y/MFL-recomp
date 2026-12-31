@@ -350,6 +350,7 @@ switchD_0040d3e4_default:
 }
 
 /* entry thunk at the original address of event_log_dispatch: register inputs (eax) -> natural C event_log_dispatch_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void event_log_dispatch(void)
 {
     __asm {
@@ -359,3 +360,10 @@ __declspec(naked) void event_log_dispatch(void)
         ret
     }
 }
+#else
+void event_log_dispatch(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)event_log_dispatch_n)();
+}
+#endif

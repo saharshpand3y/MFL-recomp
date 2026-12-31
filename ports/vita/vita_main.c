@@ -11,6 +11,7 @@
  *       * Left stick:  orbit camera
  *       * Right stick: zoom (Y) / pan height
  *       * Square:      toggle between Atmos car and Storm track
+ *       * Cross:       toggle cdaudio.rws ADPCM music stream
  *       * Circle:      trigger next SFX wave from storm.rws (via sceAudioOut)
  *       * Triangle:    play 440 Hz audio test tone
  *       * Start:       exit cleanly
@@ -47,6 +48,8 @@ typedef struct {
     volatile int sfx_index;
     volatile uint32_t sfx_frame_pos;
     volatile int sfx_active;
+    mfl_rws_stream *music;
+    volatile int music_on;
 } test_tone_state;
 
 typedef struct {
@@ -65,6 +68,10 @@ static void fill_test_tone(void *user, void *pcm, unsigned frames)
     unsigned i;
 
     memset(out, 0, frames * 2 * sizeof(short));
+
+    if (s->music_on && s->music) {
+        mfl_rws_read_stream(s->music, out, frames);
+    }
 
     if (s->sfx_active && s->rws && s->sfx_index >= 0 && (uint32_t)s->sfx_index < s->rws->count) {
         const mfl_rws_wave *w = &s->rws->waves[s->sfx_index];
@@ -307,9 +314,11 @@ int main(int argc, char *argv[])
     mfl_audio *audio = 0;
     mfl_audio_caps acaps;
     mfl_rws_dict sfx_dict;
+    mfl_rws_stream music_stream;
+    int music_loaded = 0;
     char rws_path[512];
     int next_wave = 0;
-    test_tone_state tone = { 0, 0.0, 44100, 0, 0, 0, 0 };
+    test_tone_state tone = { 0, 0.0, 44100, 0, 0, 0, 0, 0, 0 };
     lua_State *L;
     const char *data_dir;
     loaded_asset car_asset, track_asset;
@@ -345,10 +354,18 @@ int main(int argc, char *argv[])
     mfl_vita_log("Data dir: %s\n", data_dir);
 
     memset(&sfx_dict, 0, sizeof(sfx_dict));
+    memset(&music_stream, 0, sizeof(music_stream));
     if (mfl_vita_resolve_path(data_dir, "toastaudio\\pc\\audio\\pcdics\\storm.rws", rws_path, sizeof(rws_path)) &&
         mfl_rws_load_dict(&sfx_dict, rws_path)) {
         tone.rws = &sfx_dict;
-        mfl_vita_log("RWS loaded: %s (%u waves)\n", rws_path, sfx_dict.count);
+        mfl_vita_log("RWS dict loaded: %s (%u waves)\n", rws_path, sfx_dict.count);
+    }
+    if (mfl_vita_resolve_path(data_dir, "toastaudio\\pc\\audio\\pcdics\\cdaudio.rws", rws_path, sizeof(rws_path)) &&
+        mfl_rws_open_stream(&music_stream, rws_path, 1)) {
+        music_loaded = 1;
+        tone.music = &music_stream;
+        mfl_vita_log("RWS stream loaded: %s (%u Hz, %u ch, stride=0x%x)\n",
+                     rws_path, music_stream.sample_rate, music_stream.channels, music_stream.chunk_stride);
     }
 
     load_piz_asset(&car_asset, data_dir, "TOASTART\\VEHICLES\\ATMOS.PIZ", "ATMOS.TXD", "ATMOS0.DFF", 0);
@@ -369,6 +386,9 @@ int main(int argc, char *argv[])
                 active_idx = 1;
             else if (active_idx == 1 && car_asset.loaded)
                 active_idx = 0;
+        }
+        if ((pad.buttons & SCE_CTRL_CROSS) && !(prev_buttons & SCE_CTRL_CROSS) && music_loaded) {
+            tone.music_on = !tone.music_on;
         }
         if ((pad.buttons & SCE_CTRL_CIRCLE) && !(prev_buttons & SCE_CTRL_CIRCLE) && sfx_dict.count > 0) {
             tone.sfx_index = next_wave;
@@ -423,6 +443,8 @@ int main(int argc, char *argv[])
     free_asset(&car_asset);
     free_asset(&track_asset);
     mfl_audio_close(audio);
+    if (music_loaded)
+        mfl_rws_close_stream(&music_stream);
     mfl_rws_free_dict(&sfx_dict);
     if (L)
         lua_close(L);

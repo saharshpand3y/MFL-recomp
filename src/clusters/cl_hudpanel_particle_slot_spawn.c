@@ -43,6 +43,7 @@ void hudpanel_particle_slot_spawn_n(float *in_edi)
 }
 
 /* entry thunk at the original address of hudpanel_particle_slot_spawn: register inputs (edi) -> natural C hudpanel_particle_slot_spawn_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void hudpanel_particle_slot_spawn(void)
 {
     __asm {
@@ -52,3 +53,10 @@ __declspec(naked) void hudpanel_particle_slot_spawn(void)
         ret
     }
 }
+#else
+void hudpanel_particle_slot_spawn(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)hudpanel_particle_slot_spawn_n)();
+}
+#endif

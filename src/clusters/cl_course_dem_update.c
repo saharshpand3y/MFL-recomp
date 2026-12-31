@@ -232,6 +232,7 @@ void course_dem_update_n(unsigned int ticks, unsigned char *world)
 }
 
 /* entry thunk at the original address of course_dem_update: register inputs (edx,s0) -> natural C course_dem_update_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void course_dem_update(void)
 {
     __asm {
@@ -242,3 +243,10 @@ __declspec(naked) void course_dem_update(void)
         ret
     }
 }
+#else
+void course_dem_update(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)course_dem_update_n)();
+}
+#endif

@@ -28,6 +28,7 @@ void weapon_mortar_register_trigger_cb_45e8b0(int trigger, char *hit)
 }
 
 /* weapon_pickup_explode_effect_r: C -> original weapon_pickup_explode_effect (registers edi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_pickup_explode_effect_r(int p0)
 {
     __asm {
@@ -38,3 +39,10 @@ __declspec(naked) int weapon_pickup_explode_effect_r(int p0)
         ret
     }
 }
+#else
+int weapon_pickup_explode_effect_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)weapon_pickup_explode_effect)(p0);
+}
+#endif

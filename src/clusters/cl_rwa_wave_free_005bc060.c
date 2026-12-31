@@ -143,6 +143,7 @@ char *rwa_wave_create_005bc290(char *def, void *obj, RwaWaveFormat *format, RwaW
 }
 
 /* entry thunk at the original address of rwa_wave_free_005bc060: register inputs (eax) -> natural C rwa_wave_free_005bc060_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_wave_free_005bc060(void)
 {
     __asm {
@@ -152,3 +153,10 @@ __declspec(naked) void rwa_wave_free_005bc060(void)
         ret
     }
 }
+#else
+void rwa_wave_free_005bc060(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_wave_free_005bc060_n)();
+}
+#endif

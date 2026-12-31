@@ -57,6 +57,7 @@ void hudpanel_marker_place_in_front_of_camera_n(undefined4 vehicle, int marker)
 }
 
 /* entry thunk at the original address of hudpanel_marker_place_in_front_of_camera: register inputs (eax,edi) -> natural C hudpanel_marker_place_in_front_of_camera_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void hudpanel_marker_place_in_front_of_camera(void)
 {
     __asm {
@@ -67,3 +68,10 @@ __declspec(naked) void hudpanel_marker_place_in_front_of_camera(void)
         ret
     }
 }
+#else
+void hudpanel_marker_place_in_front_of_camera(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)hudpanel_marker_place_in_front_of_camera_n)();
+}
+#endif

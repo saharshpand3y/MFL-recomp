@@ -47,6 +47,7 @@ void rwa_voice_manager_control_005b7eb0(RwaVoice *v, int op)
 }
 
 /* _RwaVoiceManagerStartVoice_r: C -> original _RwaVoiceManagerStartVoice (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void _RwaVoiceManagerStartVoice_r(RwaVoice * p0)
 {
     __asm {
@@ -57,8 +58,16 @@ __declspec(naked) void _RwaVoiceManagerStartVoice_r(RwaVoice * p0)
         ret
     }
 }
+#else
+void _RwaVoiceManagerStartVoice_r(RwaVoice * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(RwaVoice *))(void *)_RwaVoiceManagerStartVoice)(p0);
+}
+#endif
 
 /* FUN_005b7960_r: C -> original FUN_005b7960 (registers ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void FUN_005b7960_r(RwaVoice * p0)
 {
     __asm {
@@ -67,8 +76,16 @@ __declspec(naked) void FUN_005b7960_r(RwaVoice * p0)
         ret
     }
 }
+#else
+void FUN_005b7960_r(RwaVoice * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(RwaVoice *))(void *)FUN_005b7960)(p0);
+}
+#endif
 
 /* entry thunk at the original address of rwa_voice_manager_play_voice_005b7e60: register inputs (eax) -> natural C rwa_voice_manager_play_voice_005b7e60_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwa_voice_manager_play_voice_005b7e60(void)
 {
     __asm {
@@ -78,3 +95,10 @@ __declspec(naked) void rwa_voice_manager_play_voice_005b7e60(void)
         ret
     }
 }
+#else
+void rwa_voice_manager_play_voice_005b7e60(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwa_voice_manager_play_voice_005b7e60_n)();
+}
+#endif

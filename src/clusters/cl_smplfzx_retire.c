@@ -45,6 +45,7 @@ void smplfzx_retire_object(unsigned int id)
 }
 
 /* entry thunk at the original address of smplfzx_retire: register inputs (esi) -> natural C smplfzx_retire_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void smplfzx_retire(void)
 {
     __asm {
@@ -54,3 +55,10 @@ __declspec(naked) void smplfzx_retire(void)
         ret
     }
 }
+#else
+void smplfzx_retire(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)smplfzx_retire_n)();
+}
+#endif

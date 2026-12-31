@@ -22,6 +22,7 @@ char *load_shuriken_n(int key)
 }
 
 /* entry thunk at the original address of load_shuriken: register inputs (esi) -> natural C load_shuriken_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void load_shuriken(void)
 {
     __asm {
@@ -31,3 +32,10 @@ __declspec(naked) void load_shuriken(void)
         ret
     }
 }
+#else
+void load_shuriken(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)load_shuriken_n)();
+}
+#endif

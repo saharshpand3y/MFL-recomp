@@ -263,6 +263,7 @@ void car_ground_contact_forces_n(Car *car)
 }
 
 /* entry thunk at the original address of car_ground_contact_forces: register inputs (edi) -> natural C car_ground_contact_forces_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void car_ground_contact_forces(void)
 {
     __asm {
@@ -272,3 +273,10 @@ __declspec(naked) void car_ground_contact_forces(void)
         ret
     }
 }
+#else
+void car_ground_contact_forces(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)car_ground_contact_forces_n)();
+}
+#endif

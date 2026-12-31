@@ -15,6 +15,7 @@ int rwp_world_current_deactivate_n(void *object)
 }
 
 /* entry thunk at the original address of rwp_world_current_deactivate: register inputs (eax) -> natural C rwp_world_current_deactivate_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rwp_world_current_deactivate(void)
 {
     __asm {
@@ -24,3 +25,10 @@ __declspec(naked) void rwp_world_current_deactivate(void)
         ret
     }
 }
+#else
+void rwp_world_current_deactivate(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rwp_world_current_deactivate_n)();
+}
+#endif

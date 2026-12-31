@@ -48,6 +48,7 @@ void weapons_race_start_dispatch(void)
 }
 
 /* weapon_fx_state_clear_r: C -> original weapon_fx_state_clear (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_fx_state_clear_r(int p0)
 {
     __asm {
@@ -58,3 +59,10 @@ __declspec(naked) int weapon_fx_state_clear_r(int p0)
         ret
     }
 }
+#else
+int weapon_fx_state_clear_r(int p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int))(void *)weapon_fx_state_clear)(p0);
+}
+#endif

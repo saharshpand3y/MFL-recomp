@@ -84,6 +84,7 @@ void weapon_mortar_update(void)
 }
 
 /* weapon_mortar_shell_update_r: C -> original weapon_mortar_shell_update (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void weapon_mortar_shell_update_r(char * p0)
 {
     __asm {
@@ -92,8 +93,16 @@ __declspec(naked) void weapon_mortar_shell_update_r(char * p0)
         ret
     }
 }
+#else
+void weapon_mortar_shell_update_r(char * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(char *))(void *)weapon_mortar_shell_update)(p0);
+}
+#endif
 
 /* entry thunk at the original address of weapon_mortar_register_trigger: register inputs (eax) -> natural C weapon_mortar_register_trigger_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void weapon_mortar_register_trigger(void)
 {
     __asm {
@@ -103,3 +112,10 @@ __declspec(naked) void weapon_mortar_register_trigger(void)
         ret
     }
 }
+#else
+void weapon_mortar_register_trigger(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)weapon_mortar_register_trigger_n)();
+}
+#endif

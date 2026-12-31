@@ -40,6 +40,7 @@ void weapon_fx_explosion_pool_clear_n(int in_edi)
 }
 
 /* weapon_fx_explosion_slot_clear_r: C -> original weapon_fx_explosion_slot_clear (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int weapon_fx_explosion_slot_clear_r(undefined4 * p0)
 {
     __asm {
@@ -50,8 +51,16 @@ __declspec(naked) int weapon_fx_explosion_slot_clear_r(undefined4 * p0)
         ret
     }
 }
+#else
+int weapon_fx_explosion_slot_clear_r(undefined4 * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(undefined4 *))(void *)weapon_fx_explosion_slot_clear)(p0);
+}
+#endif
 
 /* entry thunk at the original address of weapon_fx_explosion_pool_clear: register inputs (edi) -> natural C weapon_fx_explosion_pool_clear_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void weapon_fx_explosion_pool_clear(void)
 {
     __asm {
@@ -61,3 +70,10 @@ __declspec(naked) void weapon_fx_explosion_pool_clear(void)
         ret
     }
 }
+#else
+void weapon_fx_explosion_pool_clear(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)weapon_fx_explosion_pool_clear_n)();
+}
+#endif

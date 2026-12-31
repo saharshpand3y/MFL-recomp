@@ -31,6 +31,7 @@ void weapon_effect_slot_reset_6a5dd0_n(undefined4 *in_esi)
 }
 
 /* entry thunk at the original address of weapon_effect_slot_reset_6a5dd0: register inputs (esi) -> natural C weapon_effect_slot_reset_6a5dd0_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void weapon_effect_slot_reset_6a5dd0(void)
 {
     __asm {
@@ -40,3 +41,10 @@ __declspec(naked) void weapon_effect_slot_reset_6a5dd0(void)
         ret
     }
 }
+#else
+void weapon_effect_slot_reset_6a5dd0(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)weapon_effect_slot_reset_6a5dd0_n)();
+}
+#endif

@@ -43,6 +43,7 @@ void rocket_explode_n(Rocket *rocket)
 }
 
 /* weapon_fx_clump_remove_b_r: C -> original weapon_fx_clump_remove_b (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void weapon_fx_clump_remove_b_r(Rocket * p0)
 {
     __asm {
@@ -53,8 +54,16 @@ __declspec(naked) void weapon_fx_clump_remove_b_r(Rocket * p0)
         ret
     }
 }
+#else
+void weapon_fx_clump_remove_b_r(Rocket * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(Rocket *))(void *)weapon_fx_clump_remove_b)(p0);
+}
+#endif
 
 /* entry thunk at the original address of rocket_explode: register inputs (eax) -> natural C rocket_explode_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rocket_explode(void)
 {
     __asm {
@@ -64,3 +73,10 @@ __declspec(naked) void rocket_explode(void)
         ret
     }
 }
+#else
+void rocket_explode(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rocket_explode_n)();
+}
+#endif

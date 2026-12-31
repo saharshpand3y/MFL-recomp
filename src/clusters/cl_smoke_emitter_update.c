@@ -183,6 +183,7 @@ void smoke_emitter_update(SmokeEmitter *e)
 }
 
 /* particle_random_scale_r: C -> original particle_random_scale (registers eax,s0,s1) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void particle_random_scale_r(float * p0, float p1, float p2)
 {
     __asm {
@@ -194,8 +195,16 @@ __declspec(naked) void particle_random_scale_r(float * p0, float p1, float p2)
         ret
     }
 }
+#else
+void particle_random_scale_r(float * p0, float p1, float p2)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(float *, float, float))(void *)particle_random_scale)(p0, p1, p2);
+}
+#endif
 
 /* effect_slot_init_with_ftol_r: C -> original effect_slot_init_with_ftol (registers esi,s0) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void effect_slot_init_with_ftol_r(unsigned char * p0, float p1)
 {
     __asm {
@@ -208,3 +217,10 @@ __declspec(naked) void effect_slot_init_with_ftol_r(unsigned char * p0, float p1
         ret
     }
 }
+#else
+void effect_slot_init_with_ftol_r(unsigned char * p0, float p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(unsigned char *, float))(void *)effect_slot_init_with_ftol)(p0, p1);
+}
+#endif

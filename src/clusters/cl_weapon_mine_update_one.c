@@ -153,6 +153,7 @@ void weapon_mine_update_one(WeaponMine *mine)
 }
 
 /* weapon_fx_slot_clear_b_r: C -> original weapon_fx_slot_clear_b (registers esi) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void weapon_fx_slot_clear_b_r(void * p0)
 {
     __asm {
@@ -163,3 +164,10 @@ __declspec(naked) void weapon_fx_slot_clear_b_r(void * p0)
         ret
     }
 }
+#else
+void weapon_fx_slot_clear_b_r(void * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void *))(void *)weapon_fx_slot_clear_b)(p0);
+}
+#endif

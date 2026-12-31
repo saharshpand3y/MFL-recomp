@@ -96,6 +96,7 @@ int joypads_search_cb_4a5030_n(const DeviceInstance *found, int *joypad_count)
 }
 
 /* entry thunk at the original address of joypads_search_cb_4a5030: register inputs (s0,s1) -> natural C joypads_search_cb_4a5030_n; ret 8 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void joypads_search_cb_4a5030(void)
 {
     __asm {
@@ -106,3 +107,10 @@ __declspec(naked) void joypads_search_cb_4a5030(void)
         ret 8
     }
 }
+#else
+void joypads_search_cb_4a5030(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)joypads_search_cb_4a5030_n)();
+}
+#endif

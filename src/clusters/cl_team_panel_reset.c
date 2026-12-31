@@ -75,6 +75,7 @@ void team_panel_reset(void)
 }
 
 /* team_panel_build_team_mask_r: C -> original team_panel_build_team_mask (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int team_panel_build_team_mask_r(void * p0)
 {
     __asm {
@@ -83,3 +84,10 @@ __declspec(naked) int team_panel_build_team_mask_r(void * p0)
         ret
     }
 }
+#else
+int team_panel_build_team_mask_r(void * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(void *))(void *)team_panel_build_team_mask)(p0);
+}
+#endif

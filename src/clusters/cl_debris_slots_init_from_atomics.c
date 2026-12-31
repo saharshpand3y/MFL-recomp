@@ -57,6 +57,7 @@ void debris_slots_init_from_atomics_n(undefined4 mode, int debris_set, undefined
 }
 
 /* entry thunk at the original address of debris_slots_init_from_atomics: register inputs (eax,ebx,ecx,s0) -> natural C debris_slots_init_from_atomics_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void debris_slots_init_from_atomics(void)
 {
     __asm {
@@ -69,3 +70,10 @@ __declspec(naked) void debris_slots_init_from_atomics(void)
         ret
     }
 }
+#else
+void debris_slots_init_from_atomics(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)debris_slots_init_from_atomics_n)();
+}
+#endif

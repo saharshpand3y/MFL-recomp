@@ -26,6 +26,7 @@ void kc_panel_render(void)
 }
 
 /* kc_panel_entry_render_r: C -> original kc_panel_entry_render (registers eax) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void kc_panel_entry_render_r(void * p0)
 {
     __asm {
@@ -34,3 +35,10 @@ __declspec(naked) void kc_panel_entry_render_r(void * p0)
         ret
     }
 }
+#else
+void kc_panel_entry_render_r(void * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void *))(void *)kc_panel_entry_render)(p0);
+}
+#endif

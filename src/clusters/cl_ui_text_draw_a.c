@@ -46,6 +46,7 @@ void __cdecl ui_text_draw_a(undefined4 string_id,undefined4 colour,float scale)
 }
 
 /* ui_rt2d_text_map_special_chars_r: C -> original ui_rt2d_text_map_special_chars (registers eax,ebx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int ui_rt2d_text_map_special_chars_r(ushort * p0, short * p1)
 {
     __asm {
@@ -57,3 +58,10 @@ __declspec(naked) int ui_rt2d_text_map_special_chars_r(ushort * p0, short * p1)
         ret
     }
 }
+#else
+int ui_rt2d_text_map_special_chars_r(ushort * p0, short * p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(ushort *, short *))(void *)ui_rt2d_text_map_special_chars)(p0, p1);
+}
+#endif

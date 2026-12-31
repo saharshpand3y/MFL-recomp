@@ -104,6 +104,7 @@ void fx_emitter_init_n(FxEmitterSlot *emitter, float *pos, undefined4 unused_3, 
 }
 
 /* entry thunk at the original address of fx_emitter_init: register inputs (edi,s0,s1,s2,s3,s4,s5) -> natural C fx_emitter_init_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void fx_emitter_init(void)
 {
     __asm {
@@ -119,3 +120,10 @@ __declspec(naked) void fx_emitter_init(void)
         ret
     }
 }
+#else
+void fx_emitter_init(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)fx_emitter_init_n)();
+}
+#endif

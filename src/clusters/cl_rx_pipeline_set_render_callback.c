@@ -27,6 +27,7 @@ void rx_pipeline_set_callback_5009c0(RxPipeline *pipeline, RxD3D9AllInOneRenderC
 }
 
 /* entry thunk at the original address of rx_pipeline_set_render_callback: register inputs (eax,edx,s0) -> natural C rx_pipeline_set_render_callback_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void rx_pipeline_set_render_callback(void)
 {
     __asm {
@@ -38,3 +39,10 @@ __declspec(naked) void rx_pipeline_set_render_callback(void)
         ret
     }
 }
+#else
+void rx_pipeline_set_render_callback(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)rx_pipeline_set_render_callback_n)();
+}
+#endif

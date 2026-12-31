@@ -103,6 +103,7 @@ void menu_panel_draw_69c9b8(void)
 }
 
 /* menu_count_items_r: C -> original menu_count_items (registers edx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int menu_count_items_r(char * p0)
 {
     __asm {
@@ -111,8 +112,16 @@ __declspec(naked) int menu_count_items_r(char * p0)
         ret
     }
 }
+#else
+int menu_count_items_r(char * p0)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(char *))(void *)menu_count_items)(p0);
+}
+#endif
 
 /* menu_item_y_position_r: C -> original menu_item_y_position (registers eax,ecx) */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) int menu_item_y_position_r(int p0, int p1)
 {
     __asm {
@@ -122,3 +131,10 @@ __declspec(naked) int menu_item_y_position_r(int p0, int p1)
         ret
     }
 }
+#else
+int menu_item_y_position_r(int p0, int p1)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    return ((int (*)(int, int))(void *)menu_item_y_position)(p0, p1);
+}
+#endif

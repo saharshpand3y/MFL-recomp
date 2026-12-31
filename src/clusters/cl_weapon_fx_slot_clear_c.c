@@ -17,6 +17,7 @@ void weapon_fx_slot_clear_c_n(undefined4 *in_eax)
 }
 
 /* entry thunk at the original address of weapon_fx_slot_clear_c: register inputs (eax) -> natural C weapon_fx_slot_clear_c_n; ret 0 */
+#if defined(_M_IX86) && defined(_MSC_VER)
 __declspec(naked) void weapon_fx_slot_clear_c(void)
 {
     __asm {
@@ -26,3 +27,10 @@ __declspec(naked) void weapon_fx_slot_clear_c(void)
         ret
     }
 }
+#else
+void weapon_fx_slot_clear_c(void)
+{
+    /* Portable C wrapper for non-x86 builds; original x86 register-ABI trampoline kept above for MSVC. */
+    ((void (*)(void))(void *)weapon_fx_slot_clear_c_n)();
+}
+#endif
