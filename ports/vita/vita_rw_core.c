@@ -116,11 +116,7 @@ RwMatrix *RwMatrixCreate(void)
     return m;
 }
 
-int RwMatrixDestroy(RwMatrix *m)
-{
-    free(m);
-    return 1;
-}
+/* RwMatrixDestroy is already provided by src/tier1/RwMatrixDestroy.c */
 
 RwMatrix *RwMatrixMultiply(RwMatrix *out, const RwMatrix *a, const RwMatrix *b)
 {
@@ -464,11 +460,7 @@ void *RwRasterCreate(int32_t width, int32_t height, int32_t depth, int32_t flags
     return r;
 }
 
-int RwRasterDestroy(void *raster)
-{
-    free(raster);
-    return 1;
-}
+/* RwRasterDestroy is already provided by src/tier1/RwRasterDestroy.c */
 
 int RwTextureDestroy(void *texture)
 {
