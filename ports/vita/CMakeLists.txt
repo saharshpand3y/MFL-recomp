@@ -46,6 +46,11 @@ target_include_directories(mfl_lua40 PUBLIC
 )
 target_compile_options(mfl_lua40 PRIVATE -w)
 
+file(GLOB QHULL_SOURCES "${REPO_ROOT}/third_party/qhull/blender240/*.c")
+add_library(mfl_qhull STATIC ${QHULL_SOURCES})
+target_include_directories(mfl_qhull PUBLIC "${REPO_ROOT}/third_party/qhull/blender240")
+target_compile_options(mfl_qhull PRIVATE -w)
+
 # ---------------------------------------------------------------------------
 # Game-code compatibility object library (tracks files compiling cleanly for ARMv7)
 # Start with the exact gcc_files.txt allowlist from upstream MFL-recomp.
@@ -103,6 +108,14 @@ add_library(mfl_vita_globals STATIC
     vita_consts.c
     vita_globals_bss.c
 )
+
+# ---------------------------------------------------------------------------
+# PS Vita core RenderWare 3.7 math, engine instance, stream, and plugin globals
+# ---------------------------------------------------------------------------
+add_library(mfl_vita_rw_core STATIC
+    vita_rw_core.c
+)
+target_include_directories(mfl_vita_rw_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 
 # ---------------------------------------------------------------------------
 # Vita bring-up executable & VPK
