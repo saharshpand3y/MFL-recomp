@@ -39,6 +39,10 @@
 #define VITA_SCREEN_W 960
 #define VITA_SCREEN_H 544
 
+/* Explicit Vita user heap and main thread stack sizes (required for vitaGL + game assets). */
+int _newlib_heap_size_user = 192 * 1024 * 1024;
+unsigned int sceUserMainThreadStackSize = 4 * 1024 * 1024;
+
 extern const mfl_audio_backend mfl_audio_backend_vita;
 #ifdef MFL_VITA_FULL_LINK
 extern unsigned int app_initialise_on_bootup(unsigned int hinstance, unsigned int prev, const char *cmd, unsigned int show);
@@ -351,7 +355,12 @@ int main(int argc, char *argv[])
         mfl_vita_log("Audio: %d Hz, %d ch, %d bit, started=%d\n", got.rate, got.channels, got.bits, audio_ok);
     }
 
-    vglInitExtended(0, VITA_SCREEN_W, VITA_SCREEN_H, 0x1000000, SCE_GXM_MULTISAMPLE_NONE);
+    mfl_vita_log("Calling vglInitExtended(%dx%d)...\n", VITA_SCREEN_W, VITA_SCREEN_H);
+    if (!vglInitExtended(0, VITA_SCREEN_W, VITA_SCREEN_H, 0x1000000, SCE_GXM_MULTISAMPLE_NONE)) {
+        mfl_vita_log("ERROR: vglInitExtended failed!\n");
+    } else {
+        mfl_vita_log("vglInitExtended OK\n");
+    }
     glViewport(0, 0, VITA_SCREEN_W, VITA_SCREEN_H);
 
     data_dir = mfl_vita_detect_data_dir();

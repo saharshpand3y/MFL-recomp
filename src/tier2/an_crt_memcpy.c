@@ -27,6 +27,9 @@
         }                                                                                    \
     }
 
+/* Use VitaSDK's aligned/NEON libc memcpy/memmove on PS Vita instead of unaligned word copies. */
+#if !defined(__psp2__) && !defined(VITA)
+
 /* TIER2: unvalidated 2026-11-04 authority=diffemu */
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count)
 {
@@ -40,3 +43,5 @@ void *__cdecl memmove(void *dst, const void *src, unsigned int count)
     COPY_BLOCK(dst, src, count);
     return dst;
 }
+
+#endif /* !__psp2__ && !VITA */
