@@ -69,8 +69,8 @@ arm-vita-eabi-gcc -std=gnu11 -O2 -DVITA=1 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi
   -ffunction-sections -fdata-sections -I"$ROOT/ports/vita" \
   -c "$ROOT/ports/vita/vita_link_stubs.c" -o "$BUILD/vita_link_stubs.o"
 
-arm-vita-eabi-gcc -std=gnu11 -O2 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard \
-  -Wl,-z,separate-code -Wl,-z,max-page-size=0x1000 \
+arm-vita-eabi-gcc -Wl,-q -std=gnu11 -O2 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard \
+  -Wl,-z,nocopyreloc -Wl,-z,separate-code -Wl,-z,max-page-size=0x1000 \
   -Wl,--allow-multiple-definition \
   -Wl,--start-group \
   "$BUILD/vita_main_full.o" \
